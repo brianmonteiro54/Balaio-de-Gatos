@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/</loc>
-    <lastmod>2026-05-29T15:40:47-03:00</lastmod>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -263,6 +263,83 @@
       <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/game.webp</image:loc>
       <image:title>Game · Jogo de incidente</image:title>
       <image:caption>Minigame interativo do Balaio de Gatos.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops.webp</image:loc>
+      <image:title>Balaio DevOps · hub</image:title>
+      <image:caption>Aulas de DevOps: Kubernetes, Terraform, Observabilidade e APM com simuladores e laboratório.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/kubernetes-basico-parte-1.html</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-kubernetes-basico-parte-1.webp</image:loc>
+      <image:title>DevOps · Kubernetes por dentro · Parte 1</image:title>
+      <image:caption>Control plane do Kubernetes: kube-apiserver, etcd, kube-scheduler e controllers, com laboratório kind.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/kubernetes-basico-parte-2.html</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-kubernetes-basico-parte-2.webp</image:loc>
+      <image:title>DevOps · Kubernetes básico · Parte 2</image:title>
+      <image:caption>Pod, Deployment, StatefulSet, probes, Service, ConfigMap, Secret, PV/PVC, HPA e VPA.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/kubernetes-basico-parte-3.html</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-kubernetes-basico-parte-3.webp</image:loc>
+      <image:title>DevOps · Kubernetes básico · Parte 3</image:title>
+      <image:caption>Os objetos do dia a dia do Kubernetes na versão revisada do deck.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/terraform-na-pratica.html</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-terraform-na-pratica.webp</image:loc>
+      <image:title>DevOps · Terraform na Prática</image:title>
+      <image:caption>Ler um plano, estado, drift e lock, count × for_each, boas práticas e pipeline no GitHub Actions.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/observabilidade-na-pratica.html</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-observabilidade-na-pratica.webp</image:loc>
+      <image:title>DevOps · Observabilidade na Prática</image:title>
+      <image:caption>Métricas, logs e traces, percentis, Golden Signals, OpenTelemetry, Prometheus, Loki e Tempo.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/apm-na-pratica.html</loc>
+    <lastmod>2026-12-12T14:55:17-03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-apm-na-pratica.webp</image:loc>
+      <image:title>DevOps · APM na Prática</image:title>
+      <image:caption>Do chamado &#x27;está lento&#x27; ao span culpado: cascata, N+1, percentis, exemplar e mapa de serviços.</image:caption>
     </image:image>
   </url>
 </urlset>
