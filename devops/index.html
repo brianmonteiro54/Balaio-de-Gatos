@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balaio de Gatos · DevOps: Kubernetes, Terraform, Observabilidade e APM</title>
+
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="shortcut icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+<meta name="description" content="DevOps com gatos: o AdoteUmaPata.com no Kubernetes, a casa dos gatos construída com Terraform e a Bigode Petshop observada por dentro, com simuladores, quiz e laboratório.">
+<meta name="keywords" content="devops, kubernetes, terraform, observabilidade, opentelemetry, apm, new relic, grafana, prometheus, aulas interativas, balaio de gatos">
+<meta name="author" content="Brian Richard">
+<meta name="theme-color" content="#FF6B35">
+<link rel="canonical" href="https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Balaio de Gatos">
+<meta property="og:url" content="https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/">
+<meta property="og:title" content="Balaio de Gatos · DevOps">
+<meta property="og:description" content="DevOps com gatos: o AdoteUmaPata.com no Kubernetes, a casa dos gatos construída com Terraform e a Bigode Petshop observada por dentro, com simuladores, quiz e laboratório.">
+<meta property="og:image" content="https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Balaio de Gatos · DevOps">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Balaio de Gatos · DevOps">
+<meta name="twitter:description" content="DevOps com gatos: o AdoteUmaPata.com no Kubernetes, a casa dos gatos construída com Terraform e a Bigode Petshop observada por dentro, com simuladores, quiz e laboratório.">
+<meta name="twitter:image" content="https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops.webp">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../assets/responsive.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Balaio de Gatos · DevOps",
+  "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/",
+  "inLanguage": "pt-BR",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/kubernetes-basico-parte-1.html", "name": "Kubernetes por dentro · Parte 1 · o control plane" },
+    { "@type": "ListItem", "position": 2, "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/kubernetes-basico-parte-2.html", "name": "Kubernetes básico · Parte 2 · objetos do dia a dia" },
+    { "@type": "ListItem", "position": 3, "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/kubernetes-basico-parte-3.html", "name": "Kubernetes básico · Parte 3 · objetos do dia a dia" },
+    { "@type": "ListItem", "position": 4, "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/terraform-na-pratica.html", "name": "Terraform na Prática" },
+    { "@type": "ListItem", "position": 5, "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/observabilidade-na-pratica.html", "name": "Observabilidade na Prática" },
+    { "@type": "ListItem", "position": 6, "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/apm-na-pratica.html", "name": "APM na Prática" }
+  ]
+}
+</script>
+
+<style>
+  .hub-track{ margin-top: 54px }
+  .hub-track:first-of-type{ margin-top: 0 }
+  .hub-track-head{ display:flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 20px }
+  .hub-track-head h3{ font-size: 30px; line-height: 1.1 }
+  .hub-track-head p{ font-size: 15px; color: var(--ink-soft) }
+  .hub-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom: 18px }
+  .hub-tags .tag{ font-size: 11.5px; font-weight: 500; white-space: normal }
+  .hub-why{ display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px }
+  .hub-why .card h3{ font-family:'Sora', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 6px }
+  .hub-why .card p{ font-size: 14px }
+  @media (max-width: 920px){ .hub-why{ grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+  @media (max-width: 600px){ .hub-why{ grid-template-columns: 1fr } }
+</style>
+</head>
+<body style="--lesson:#FF6B35">
+
+<div class="read-progress" aria-hidden="true"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html">🐈 Balaio de Gatos <span class="pt">DevOps</span></a>
+    <div class="nav-links">
+      <a class="home" href="../index.html">← Aulas de IA</a>
+      <a href="#kubernetes">☸️ Kubernetes</a>
+      <a href="#terraform">🏗️ Terraform</a>
+      <a href="#observabilidade">🔭 Observabilidade e APM</a>
+      <a href="#como">Como funciona</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge"><span class="dot"></span> Balaio de Gatos · DevOps</div>
+        <h1>
+          O abrigo foi<br>
+          pra <span class="scratch">produção</span>.<br>
+          <span class="accent">Bora cuidar dele.</span>
+        </h1>
+        <p>
+          Nas aulas de IA o gato virou dado. Aqui ele vira sistema: o AdoteUmaPata.com roda num cluster Kubernetes, mora numa casa na AWS montada com Terraform, e a Bigode Petshop, a lojinha do abrigo, quebra numa sexta à noite e fica lenta numa terça à tarde. Cada aula conta um pedaço dessa história, com simuladores que você controla e o laboratório inteiro na página.
+        </p>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>6</strong><span>aulas</span></div>
+          <div class="hero-stat"><strong>54</strong><span>simuladores</span></div>
+          <div class="hero-stat"><strong>3</strong><span>labs na página</span></div>
+          <div class="hero-stat"><strong>59</strong><span>perguntas</span></div>
+        </div>
+        <div class="hero-ctas">
+          <a href="#kubernetes" class="hero-cta">Ver as aulas 🐾</a>
+        </div>
+      </div>
+      <div class="cat-scene" aria-hidden="true">
+        <span class="float-cat c1">🐈</span>
+        <span class="float-cat c2">☸️</span>
+        <span class="float-cat c3">🏗️</span>
+        <span class="float-cat c4">🐈‍⬛</span>
+        <span class="float-cat c5">🔭</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="cat-strip" aria-hidden="true">
+  <div class="cat-strip-inner">
+    <span>☸️ KUBERNETES</span><span>🗄️ ETCD</span><span>🚦 PROBES</span><span>📈 HPA</span><span>🏗️ TERRAFORM</span><span>📜 PLAN</span><span>🔭 OPENTELEMETRY</span><span>⏱️ P99</span><span>🧵 TRACES</span><span>🗺️ MAPA DE SERVIÇOS</span>
+    <span>☸️ KUBERNETES</span><span>🗄️ ETCD</span><span>🚦 PROBES</span><span>📈 HPA</span><span>🏗️ TERRAFORM</span><span>📜 PLAN</span><span>🔭 OPENTELEMETRY</span><span>⏱️ P99</span><span>🧵 TRACES</span><span>🗺️ MAPA DE SERVIÇOS</span>
+  </div>
+</div>
+
+<section class="chapter" id="aulas">
+  <div class="container">
+    <span class="chapter-number">📚 As aulas</span>
+    <h2>Escolha um <span class="accent">balaio</span> e bora.</h2>
+    <p class="lead">
+      Cada aula se vira sozinha. A ordem sugerida segue a história do abrigo: primeiro a administração por dentro, depois os objetos que fazem o site rodar, a obra da casa na nuvem e, por fim, como descobrir por que a loja quebrou ou ficou lenta.
+    </p>
+
+    <!-- KUBERNETES -->
+    <div class="hub-track" id="kubernetes">
+      <div class="hub-track-head">
+        <h3>☸️ Kubernetes</h3>
+        <p>o cluster por dentro e os objetos do dia a dia</p>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="kubernetes-basico-parte-1.html" style="--card-color:#5C8D89">
+          <div class="hub-head">
+            <span class="hub-emoji" aria-hidden="true">🧠</span>
+            <span class="hub-kicker">Kubernetes · Parte 1</span>
+          </div>
+          <h3 class="hub-title">Kubernetes por dentro: o control plane.</h3>
+          <p class="hub-desc">
+            A administração do abrigo por dentro: a recepção que confere o crachá (401) e a permissão (403), o livro de registro e o conselho dos gatos que só anota com maioria (etcd e Raft), a coordenadora que escolhe o quarto de cada gato e por que o Garfield fica Pending, e as cuidadoras de ronda que repõem o gato que fugiu.
+          </p>
+          <div class="hub-tags">
+            <span class="tag">kube-apiserver</span><span class="tag">etcd · Raft</span><span class="tag">scheduler</span><span class="tag">controllers</span><span class="tag">lab com kind</span>
+          </div>
+          <div class="hub-meta"><span class="tag ink">10 simuladores</span><span class="tag ink">5 arquivos de lab</span><span class="tag ink">10 perguntas</span></div>
+          <span class="hub-link">Abrir aula <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </a>
+
+        <a class="hub-card" href="kubernetes-basico-parte-2.html" style="--card-color:#3F6864">
+          <div class="hub-head">
+            <span class="hub-emoji" aria-hidden="true">📦</span>
+            <span class="hub-kicker">Kubernetes · Parte 2</span>
+          </div>
+          <h3 class="hub-title">Os objetos do dia a dia.</h3>
+          <p class="hub-desc">
+            O gato mora na caixinha (Pod), a cuidadora garante três gatos da ninhada de plantão (Deployment), a troca de ninhada sem deixar a recepção vazia, as três perguntas do cuidador (probes), o ramal fixo do abrigo (Service), o cartaz da geladeira e a senha do pote de petisco, a caminha sob medida e mais gatos na feira de adoção (HPA). Pra quem nunca viu Kubernetes.
+          </p>
+          <div class="hub-tags">
+            <span class="tag">Deployment</span><span class="tag">probes</span><span class="tag">Service</span><span class="tag">ConfigMap · Secret</span><span class="tag">PV · PVC</span><span class="tag">HPA · VPA</span>
+          </div>
+          <div class="hub-meta"><span class="tag ink">9 simuladores</span><span class="tag ink">10 perguntas</span></div>
+          <span class="hub-link">Abrir aula <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </a>
+
+        <a class="hub-card" href="kubernetes-basico-parte-3.html" style="--card-color:#6B8E23">
+          <div class="hub-head">
+            <span class="hub-emoji" aria-hidden="true">🧺</span>
+            <span class="hub-kicker">Kubernetes · Parte 3</span>
+          </div>
+          <h3 class="hub-title">Os objetos do dia a dia, versão revisada.</h3>
+          <p class="hub-desc">
+            A mesma aula das caixinhas, cuidadoras, ramais e caminhas, na versão revisada do deck: sai o capítulo de alta disponibilidade do control plane, ficam Pod, Deployment, StatefulSet, probes, Service, ConfigMap, Secret, PV/PVC, HPA e VPA.
+          </p>
+          <div class="hub-tags">
+            <span class="tag">Pod</span><span class="tag">rolling update</span><span class="tag">readiness · liveness</span><span class="tag">ClusterIP · NodePort</span><span class="tag">HPA</span>
+          </div>
+          <div class="hub-meta"><span class="tag ink">8 simuladores</span><span class="tag ink">9 perguntas</span></div>
+          <span class="hub-link">Abrir aula <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- TERRAFORM -->
+    <div class="hub-track" id="terraform">
+      <div class="hub-track-head">
+        <h3>🏗️ Infraestrutura como código</h3>
+        <p>o ciclo, o estado e as boas práticas</p>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="terraform-na-pratica.html" style="--card-color:#8A6FB1">
+          <div class="hub-head">
+            <span class="hub-emoji" aria-hidden="true">🏗️</span>
+            <span class="hub-kicker">Terraform</span>
+          </div>
+          <h3 class="hub-title">Terraform na Prática.</h3>
+          <p class="hub-desc">
+            A obra da casa dos gatos na AWS: a planta, o mestre de obras, o caderninho (o estado) e o orçamento que você lê antes de assinar. Drift quando alguém pinta a parede pelo console, o cadeado do caderninho compartilhado e por que caminha numerada (count) dá mais dor de cabeça que caminha com o nome do gato (for_each). O lab vai de uma EC2 à mão até a pipeline.
+          </p>
+          <div class="hub-tags">
+            <span class="tag">init · plan · apply</span><span class="tag">grafo</span><span class="tag">estado remoto</span><span class="tag">drift</span><span class="tag">for_each</span><span class="tag">GitHub Actions</span>
+          </div>
+          <div class="hub-meta"><span class="tag ink">9 simuladores</span><span class="tag ink">34 arquivos de lab</span><span class="tag ink">10 perguntas</span></div>
+          <span class="hub-link">Abrir aula <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- OBSERVABILIDADE E APM -->
+    <div class="hub-track" id="observabilidade">
+      <div class="hub-track-head">
+        <h3>🔭 Observabilidade e APM</h3>
+        <p>enxergar o sistema rodando e achar a causa</p>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="observabilidade-na-pratica.html" style="--card-color:#FF6B35">
+          <div class="hub-head">
+            <span class="hub-emoji" aria-hidden="true">🔭</span>
+            <span class="hub-kicker">Observabilidade</span>
+          </div>
+          <h3 class="hub-title">Observabilidade na Prática.</h3>
+          <p class="hub-desc">
+            Sexta, 23h40: o checkout da Bigode Petshop diz "pedido confirmado" e a tigela da Mel fica vazia. A balança, o diário e o rastro de patinhas (métricas, logs e traces), por que a média esconde o Garfield, os sinais de ouro e a coleira universal do OpenTelemetry, com Prometheus, Loki e Tempo.
+          </p>
+          <div class="hub-tags">
+            <span class="tag">três pilares</span><span class="tag">p95 · p99</span><span class="tag">cardinalidade</span><span class="tag">OpenTelemetry</span><span class="tag">Prometheus · Loki · Tempo</span>
+          </div>
+          <div class="hub-meta"><span class="tag ink">9 simuladores</span><span class="tag ink">4 demos</span><span class="tag ink">10 perguntas</span></div>
+          <span class="hub-link">Abrir aula <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </a>
+
+        <a class="hub-card" href="apm-na-pratica.html" style="--card-color:#C73E1D">
+          <div class="hub-head">
+            <span class="hub-emoji" aria-hidden="true">🕵️</span>
+            <span class="hub-kicker">APM</span>
+          </div>
+          <h3 class="hub-title">APM na Prática.</h3>
+          <p class="hub-desc">
+            Terça, 14h20: "a loja está lenta". O Dr. Bigodes segue o pedido da Mel pela cascata do trace, acha o corredor sem câmera, os gatos buscados um por vez no quintal (N mais 1), o Garfield do p99 e o fornecedor de ração fora do ar. Laboratório no EKS com New Relic.
+          </p>
+          <div class="hub-tags">
+            <span class="tag">trace · span</span><span class="tag">N mais 1</span><span class="tag">percentis</span><span class="tag">exemplar</span><span class="tag">mapa de serviços</span><span class="tag">New Relic</span>
+          </div>
+          <div class="hub-meta"><span class="tag ink">9 simuladores</span><span class="tag ink">29 arquivos de lab</span><span class="tag ink">10 perguntas</span></div>
+          <span class="hub-link">Abrir aula <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter tinted" id="como">
+  <div class="container">
+    <span class="chapter-number">O que tem em cada aula</span>
+    <h2>Primeiro o <span class="accent">gato</span>, depois o comando.</h2>
+    <p class="lead">
+      Cada conceito começa numa cena do abrigo, com gato de nome e os números da aula. Depois vem o termo técnico e o comando de verdade, exato, pra copiar e rodar.
+    </p>
+    <div class="hub-why">
+      <div class="card tight"><span class="icon">🎮</span><h3>Simuladores</h3><p>Derrube um quarto do abrigo, leia o orçamento da obra linha por linha, busque os gatos do quintal e veja o p99 subir.</p></div>
+      <div class="card tight"><span class="icon">🧪</span><h3>Laboratório na página</h3><p>Os arquivos do lab inteiros, com explorador, botão de copiar e de baixar, mais o passo a passo pra rodar.</p></div>
+      <div class="card tight"><span class="icon">🐈</span><h3>O gato é o exemplo</h3><p>A Mel, o Bento, a Salem e o Garfield viram Pod, réplica, pedido e p99. A cena ajuda a lembrar do conceito.</p></div>
+      <div class="card tight"><span class="icon">🎯</span><h3>Quiz e cola</h3><p>Perguntas de cenário no fim de cada aula e uma cola visual pra revisar antes da entrevista ou do projeto.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-cat">🐈‍⬛ bora pro próximo balaio!</div>
+  <p>Feito com <span class="heart">🧡</span> pelo professor <a href="https://www.linkedin.com/in/brianrichard1/" target="_blank" rel="noopener">Brian</a> · <strong>Balaio de Gatos · DevOps</strong></p>
+  <p>Material das lives da <strong>Pós Tech FIAP</strong>, reescrito no formato do Balaio. As aulas de IA continuam na <a href="../index.html">página inicial</a>.</p>
+  <p style="opacity:.75"><em>"Os alunos aprendem mexendo, não decorando."</em></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

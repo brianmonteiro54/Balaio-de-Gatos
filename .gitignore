@@ -9,3 +9,6 @@ Thumbs.db
 # Temp / scratch
 .tmp_*
 *.tmp
+
+# Kiro
+.kiro

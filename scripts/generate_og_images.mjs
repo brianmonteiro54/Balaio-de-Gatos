@@ -41,7 +41,21 @@ const PAGES = [
   { slug: "aula22", num: "22", title: "Logging, Model Cards e RAG vs FT", subtitle: "Logging, model cards, fine-tuning, hiperparâmetros e Prompt vs RAG vs FT.", color: "#6B8E23", badge: "aula 22" },
   { slug: "mapa",   num: "🗺️", title: "Mapa de Estudos · AIF-C01", subtitle: "Mapa de tópicos da prova AWS AI Practitioner com banco de questões.", color: "#FF6B35", badge: "mapa" },
   { slug: "game",   num: "🎮", title: "Jogo de Incidente", subtitle: "Minigame interativo do Balaio de Gatos.", color: "#F4D35E", badge: "game" },
+  // DevOps: mesmo template, rodapé próprio (DEVOPS_FOOTER)
+  { slug: "devops", num: "DevOps", title: "Balaio DevOps", subtitle: "Kubernetes, Terraform, Observabilidade e APM com simuladores e laboratório.", color: "#5C8D89", badge: "devops", footer: "devops" },
+  { slug: "devops-kubernetes-basico-parte-1", num: "K8s · 1", title: "Kubernetes por dentro", subtitle: "O control plane: kube-apiserver, etcd, scheduler e controllers.", color: "#5C8D89", badge: "kubernetes · parte 1", footer: "devops" },
+  { slug: "devops-kubernetes-basico-parte-2", num: "K8s · 2", title: "Kubernetes básico", subtitle: "Pod, Deployment, probes, Service, ConfigMap, Secret, PV/PVC, HPA e VPA.", color: "#3F6864", badge: "kubernetes · parte 2", footer: "devops" },
+  { slug: "devops-kubernetes-basico-parte-3", num: "K8s · 3", title: "Kubernetes básico", subtitle: "Os objetos do dia a dia, na versão revisada do deck.", color: "#6B8E23", badge: "kubernetes · parte 3", footer: "devops" },
+  { slug: "devops-terraform-na-pratica", num: "TF", title: "Terraform na Prática", subtitle: "Ler um plano, estado, drift e lock, count × for_each e boas práticas.", color: "#8A6FB1", badge: "terraform", footer: "devops" },
+  { slug: "devops-observabilidade-na-pratica", num: "O11y", title: "Observabilidade na Prática", subtitle: "Métricas, logs e traces, OpenTelemetry e a stack Grafana.", color: "#FF6B35", badge: "observabilidade", footer: "devops" },
+  { slug: "devops-apm-na-pratica", num: "APM", title: "APM na Prática", subtitle: "Do chamado \"está lento\" ao span culpado: cascata, N+1, percentis e mapa.", color: "#C73E1D", badge: "apm", footer: "devops" },
 ];
+
+// Rodapés do template. "ia" é o texto original do og-template.html.
+const FOOTERS = {
+  ia: { left: "Aulas visuais e interativas de IA", right: "<strong>Escola da Nuvem</strong><br>\n        AI Practitioner · AIF-C01" },
+  devops: { left: "Aulas visuais e interativas de DevOps", right: "<strong>Balaio de Gatos</strong><br>Kubernetes · Terraform · Observabilidade" },
+};
 
 const onlySlug = process.argv[2];
 const targets = onlySlug ? PAGES.filter(p => p.slug === onlySlug) : PAGES;
@@ -70,7 +84,9 @@ for (const p of targets) {
     document.getElementById("title").textContent = data.title;
     document.getElementById("subtitle").textContent = data.subtitle;
     document.querySelector(".num").style.color = data.color;
-  }, p);
+    document.querySelector(".footer-left span:last-child").textContent = data.footer.left;
+    document.querySelector(".footer-right").innerHTML = data.footer.right;
+  }, { ...p, footer: FOOTERS[p.footer || "ia"] });
 
   // Espera fontes (Google Fonts) carregarem
   await page.waitForTimeout(500);

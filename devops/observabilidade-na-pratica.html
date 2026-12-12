@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balaio de Gatos · DevOps: Observabilidade na Prática</title>
+
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="shortcut icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+<meta name="description" content="Métricas, logs, traces, percentil, sinais de ouro e OpenTelemetry na Bigode Petshop: siga o pedido de ração da Mel do gráfico até a linha de log que explica o erro.">
+<meta name="keywords" content="observabilidade, opentelemetry, otlp, collector, prometheus, loki, tempo, grafana, métricas, logs, traces, percentil, golden signals, devops, balaio de gatos">
+<meta name="author" content="Brian Richard">
+<meta name="theme-color" content="#FF6B35">
+<link rel="canonical" href="https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/observabilidade-na-pratica.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Balaio de Gatos">
+<meta property="og:url" content="https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/observabilidade-na-pratica.html">
+<meta property="og:title" content="Balaio de Gatos · DevOps: Observabilidade na Prática">
+<meta property="og:description" content="Painel verde, tigela vazia: métricas, logs, traces, percentil e OpenTelemetry com a Bigode Petshop, simuladores e o laboratório com Prometheus, Loki, Tempo e Grafana.">
+<meta property="og:image" content="https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-observabilidade-na-pratica.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Balaio de Gatos · DevOps: Observabilidade na Prática">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Balaio de Gatos · DevOps: Observabilidade na Prática">
+<meta name="twitter:description" content="Painel verde, tigela vazia: métricas, logs, traces, percentil e OpenTelemetry com a Bigode Petshop, simuladores e o laboratório com Prometheus, Loki, Tempo e Grafana.">
+<meta name="twitter:image" content="https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-observabilidade-na-pratica.webp">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../assets/responsive.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Balaio de Gatos · DevOps: Observabilidade na Prática",
+  "description": "Métricas, logs, traces, percentil, sinais de ouro e OpenTelemetry na Bigode Petshop, a lojinha do abrigo: do gráfico ao trace e à linha de log, com simuladores e o laboratório com Prometheus, Loki, Tempo e Grafana.",
+  "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/devops/observabilidade-na-pratica.html",
+  "image": "https://brianmonteiro54.github.io/Balaio-de-Gatos/assets/og/devops-observabilidade-na-pratica.webp",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "provider": {
+    "@type": "Organization",
+    "name": "Balaio de Gatos",
+    "url": "https://brianmonteiro54.github.io/Balaio-de-Gatos/"
+  },
+  "author": { "@type": "Person", "name": "Brian Richard", "url": "https://www.linkedin.com/in/brianrichard1/" },
+  "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT1H30M" }
+}
+</script>
+
+<style>
+  /* ============================================================
+     Observabilidade na Prática · estilos só desta aula (prefixo .obs-)
+     ============================================================ */
+
+  /* --- contorno local: section.chapter.dark pinta de creme <p> e listas,
+     inclusive dentro de componentes de fundo claro (card, callout, step...) --- */
+  section.chapter.dark :is(.card:not(.dark), .callout:not(.regra), .playground, .step, details.faq, .versus-side, .flow-node){ color: var(--ink) }
+  section.chapter.dark :is(.card:not(.dark), .callout:not(.regra), .playground, .step, details.faq, .versus-side) p{ color: var(--ink-soft) }
+  section.chapter.dark .prose :is(ul, ol),
+  section.chapter.dark .prose :is(ul.checks, ul.crosses) li{ color: var(--cream-2) }
+
+  /* --- contorno: :not(pre) > code não define cor; em fundo escuro o texto herda o creme e some --- */
+  :is(.card.dark, .callout.regra, section.chapter.dark .prose, .promise) :not(pre) > code{ background: rgba(255,255,255,.1); color: var(--yellow); border-color: rgba(255,255,255,.18) }
+
+  /* --- contorno: filhos de .two-col/.versus/.quiz sem min-width:0 esticam a coluna no celular --- */
+  .two-col > *, .versus > *, .quiz > *{ min-width: 0 }
+  .links-list{ grid-template-columns: minmax(0,1fr) }
+  .links-list a{ overflow-wrap: anywhere }
+  .quiz-opts button code, .quiz-text code{ white-space: normal; overflow-wrap: anywhere }
+  /* JetBrains Mono troca != por ≠ (ligaturas); em comando, cada caractere conta */
+  code, pre, .obs-logline, .obs-wf-log, .obs-conv-span, .obs-ser-example, .obs-kv, .pg-out, .playground output{ font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0 }
+
+  /* --- gatês e elenco desta aula --- */
+  .gates{ white-space: normal }
+  .termo dd .gates{ display: inline-block; margin-top: 6px }
+  .card h3 + .gates, .step h3 + .gates{ display: inline-block; margin: 0 0 10px }
+  .personagem .p-emoji.obs-big{ font-size: 52px }
+  .obs-cast-note{ font-size: 13.5px; color: var(--ink-soft); margin-top: 10px; max-width: 760px }
+  .ponte-tag{ white-space: nowrap }
+
+  /* --- utilidades --- */
+  .playground [hidden]{ display: none !important }
+  table.tbl td.obs-nowrap{ white-space: nowrap }
+  .obs-legend{ font-size: 13px; color: var(--ink-soft); font-style: italic; margin: 10px 0 0; max-width: 860px }
+  .readout.obs-small strong{ font-size: 19px; line-height: 1.25 }
+  #ser-count{ white-space: nowrap }
+  .obs-pick{ display:flex; flex-wrap: wrap; gap: 8px; align-items: center }
+  .obs-pick .btn[aria-pressed="true"]{ background: var(--ink); color: var(--yellow) }
+  .btn.obs-toggle[aria-pressed="true"]{ background: var(--ink); color: var(--yellow) }
+  .obs-pick .btn.is-right{ background: var(--olive); color: var(--paper) }
+  .obs-pick .btn.is-wrong{ background: var(--coral); color: var(--paper); text-decoration: line-through }
+  .obs-pick .btn.is-right:disabled, .obs-pick .btn.is-wrong:disabled{ opacity: 1 }
+  .playground output{ font-family:'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; min-width: 4.6em; display:inline-block }
+  .obs-logtxt, .obs-wf-l, .obs-wf-q, .obs-conv-span, .obs-conv-span span, .obs-ser-example, .obs-ser-example span, .obs-kv dd, .obs-kv dt{ -webkit-hyphens: none; hyphens: none }
+  .obs-h4{ font-family:'Caprasimo', serif; font-weight: 400; font-size: 21px; line-height: 1.15; margin: 26px 0 12px }
+  .obs-mini{ font-size: 13.5px; color: var(--ink-soft); margin-top: 8px }
+  .callout ul{ margin: 6px 0 4px 20px; font-size: 15px; color: var(--ink-soft) }
+  .callout li{ margin-bottom: 4px }
+  .callout code, table.tbl td code, .termo code{ white-space: normal; overflow-wrap: anywhere }
+  .obs-repo{ display:flex; gap: 18px; align-items: center; flex-wrap: wrap }
+  .obs-repo .obs-repo-ico{ font-size: 46px; line-height: 1 }
+  .obs-repo a{ font-family:'JetBrains Mono', monospace; font-weight: 700; overflow-wrap: anywhere }
+
+  /* --- o mesmo número de coleira (trace_id) nos três sinais --- */
+  .obs-tri{ display:grid; grid-template-columns: minmax(0,.8fr) auto minmax(0,1.6fr); gap: 16px; align-items: center; margin: 26px 0 }
+  .obs-tri-src{ background: var(--ink); color: var(--paper); border: 2px solid var(--ink); border-radius: 18px; padding: 20px; text-align: center; box-shadow: 5px 5px 0 var(--lesson) }
+  .obs-tri-src .obs-e{ display:block; font-size: 40px; line-height: 1 }
+  .obs-tri-src strong{ display:block; font-family:'Caprasimo', serif; font-weight: 400; font-size: 22px; margin: 6px 0 }
+  .obs-tri-src code{ background: rgba(255,255,255,.1); color: var(--yellow); border-color: transparent }
+  .obs-tri-arrow{ font-size: 30px; font-weight: 800; color: var(--ink) }
+  .obs-tri-outs{ display:grid; gap: 10px }
+  .obs-tri-outs > div{ display:grid; grid-template-columns: 36px minmax(0,1fr); gap: 2px 10px; align-items: center; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; box-shadow: 3px 3px 0 var(--ink) }
+  .obs-tri-outs .obs-e{ font-size: 26px; grid-row: span 2; text-align: center }
+  .obs-tri-outs b{ font-size: 14.5px }
+  .obs-tri-outs .obs-d{ font-size: 13px; color: var(--ink-soft) }
+  .obs-tri-outs code{ font-size: 11.5px; white-space: normal; overflow-wrap: anywhere }
+
+  /* --- P1 · replay da sexta --- */
+  .obs-inc{ display:grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 22px; align-items: start; margin-bottom: 6px }
+  .obs-inc-label{ font-family:'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 8px 0 6px }
+  .obs-inc-label:first-child{ margin-top: 0 }
+  .obs-inc-infra{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px }
+  .obs-gauge{ background: #DCE9C4; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 6px; text-align: center }
+  .obs-gauge b{ display:block; font-family:'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: #3F5A12 }
+  .obs-gauge span{ font-family:'Caprasimo', serif; font-size: 20px; color: var(--ink) }
+  .obs-inc-reps{ display:flex; flex-wrap: wrap; gap: 6px; min-height: 40px }
+  .obs-rep{ display:inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; padding: 3px 8px; font-family:'JetBrains Mono', monospace; font-size: 11px; animation: obs-pop .3s ease-out }
+  .obs-rep i{ font-style: normal; font-size: 17px }
+  .obs-rep.is-bad{ background: #FFE8DD; border-color: var(--coral) }
+  @keyframes obs-pop{ from{ transform: scale(.6); opacity: 0 } to{ transform: none; opacity: 1 } }
+  .obs-inc-biz{ background: #FFE8DD; border: 2px solid var(--coral); border-radius: 12px; padding: 8px 12px 10px; margin-top: 12px }
+  .obs-inc-biz svg{ display:block; width: 100%; height: 64px }
+  .obs-inc-alert{ display:inline-block; margin-top: 4px; font-weight: 700; font-size: 13px; color: var(--coral) }
+  .obs-inc-tl{ background: var(--cream-2); border: 2px solid var(--ink); border-radius: 16px; padding: 16px 14px 0 }
+  .obs-inc-tl > li{ opacity: .42; transition: opacity .2s }
+  .obs-inc-tl > li.is-on, .obs-inc-tl > li.is-done{ opacity: 1 }
+
+  /* --- P2 · qual sinal responde --- */
+  .obs-sig-q{ background: var(--cream-2); border: 2px solid var(--ink); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 4px 4px 0 var(--ink) }
+  .obs-sig-n{ display:block; font-family:'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--orange-deep); margin-bottom: 4px }
+  .obs-sig-text{ display:block; font-family:'Caprasimo', serif; font-size: 25px; line-height: 1.2; color: var(--ink) }
+  .obs-sig-hint{ display:block; font-size: 13.5px; color: var(--ink-soft); margin-top: 6px }
+
+  /* --- P3 · a média esconde o Garfield --- */
+  .obs-pct{ background: var(--cream-2); border: 2px solid var(--ink); border-radius: 16px; padding: 12px 14px 8px; margin: 4px 0 8px }
+  .obs-pct-axis, .obs-pct-line{ display:grid; grid-template-columns: 86px minmax(0,1fr) 74px; gap: 10px; align-items: center }
+  .obs-pct-axis{ font-family:'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-soft); padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); margin-bottom: 2px }
+  .obs-pct-ticks{ position: relative; height: 14px }
+  .obs-pct-ticks span{ position:absolute; top: 0; transform: translateX(-50%); white-space: nowrap }
+  .obs-pct-ticks span:first-child{ transform: none }
+  .obs-pct-line{ padding: 4px 0; border-bottom: 1px dashed rgba(43,24,16,.15) }
+  .obs-pct-line:last-child{ border-bottom: 0 }
+  .obs-pct-k, .obs-pct-v{ font-family:'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--ink) }
+  .obs-pct-v{ text-align: right }
+  .obs-pct-track{ position: relative; height: 30px }
+  .obs-pct-line.is-req .obs-pct-track{ height: 44px }
+  .obs-pct-grid{ position:absolute; top: 0; bottom: 0; width: 1px; background: rgba(43,24,16,.12) }
+  .obs-pct-cat{ position:absolute; top: 50%; transform: translate(-50%,-50%); font-style: normal; font-size: 20px; line-height: 1; transition: left .25s; filter: drop-shadow(1px 1px 0 rgba(43,24,16,.35)) }
+  .obs-pct-cat.is-slow{ font-size: 36px }
+  .obs-pct-cat b{ position:absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%); font-family:'JetBrains Mono', monospace; font-size: 11px; white-space: nowrap; color: var(--ink); filter: none }
+  .obs-pct-cat.is-left b{ left: auto; right: calc(100% + 4px) }
+  /* o responsive.css limita todo filho de section a max-width:100%; aqui o rótulo é mais largo que o gato */
+  .obs-pct-cat b{ max-width: none }
+  .obs-pct-mark{ position:absolute; top: 4px; bottom: 4px; width: 8px; margin-left: -4px; border-radius: 4px; background: var(--ink); transition: left .25s }
+  .obs-pct-mark.is-mean{ background: var(--orange); border: 1.5px solid var(--ink) }
+  .obs-pct-mark.is-max{ background: var(--coral) }
+  .obs-pct-line.is-mean .obs-pct-k, .obs-pct-line.is-mean .obs-pct-v{ color: var(--orange-deep) }
+
+  /* --- P4 · cardinalidade --- */
+  .obs-ser-meter{ position: relative; height: 26px; border: 2px solid var(--ink); border-radius: 100px; background: var(--paper); overflow: hidden; margin: 6px 0 4px }
+  .obs-ser-meter span{ position:absolute; left: 0; top: 0; bottom: 0; width: 30%; background: var(--olive); transition: width .35s, background .35s }
+  .obs-ser-meter span.is-bad{ background: var(--coral) }
+  .obs-ser-meter span.is-inf{ background: repeating-linear-gradient(45deg, var(--coral) 0 10px, #FF8A73 10px 20px) }
+  .obs-ser-scale{ display:flex; justify-content: space-between; font-family:'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-soft); margin-bottom: 14px }
+  .obs-ser-example{ font-family:'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; overflow-wrap: anywhere }
+  .obs-ser-example .obs-hot{ color: #FF8A73; font-weight: 700 }
+  .obs-ser-example .obs-dim{ color: #A8907E; display:block; margin-top: 4px }
+  .obs-ser-home{ display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin-bottom: 12px }
+  .obs-ser-home > div{ background: #DCE9C4; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: var(--ink) }
+  .obs-ser-home > div b{ display:block; font-family:'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px }
+
+  /* --- P5 · caixa de papelão x ficha --- */
+  .obs-log-query{ display:flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 0 0 8px; font-size: 13px }
+  .obs-log-query > span{ font-family:'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink-soft) }
+  .obs-log-query code{ white-space: normal !important; overflow-wrap: anywhere }
+  .obs-logview{ background: var(--code-bg); border: 2px solid var(--ink); border-radius: 14px; padding: 8px; display:grid; gap: 4px }
+  .obs-logline{ display:flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; align-items: flex-start; font-family:'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: var(--code-ink); padding: 6px 10px; border-radius: 8px; border-left: 4px solid transparent; opacity: .45 }
+  .obs-logtxt{ white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; flex: 1 1 260px }
+  .obs-logline.is-hit{ opacity: 1; background: rgba(155,224,140,.12); border-left-color: #9BE08C }
+  .obs-logline.is-false{ opacity: 1; background: rgba(255,138,115,.14); border-left-color: #FF8A73 }
+  .obs-logline.is-miss{ opacity: 1; background: rgba(244,211,94,.12); border-left-color: var(--yellow) }
+  .obs-logtag{ flex: 0 0 auto; font-family:'Sora', sans-serif; font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 100px; background: rgba(255,255,255,.1); white-space: nowrap }
+  .obs-logline.is-hit .obs-logtag{ color: #9BE08C }
+  .obs-logline.is-false .obs-logtag{ color: #FF8A73 }
+  .obs-logline.is-miss .obs-logtag{ color: var(--yellow) }
+  .obs-log-agg{ font-family:'JetBrains Mono', monospace; font-size: 13px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; margin-top: 10px; color: var(--ink) }
+  .obs-log-agg b{ color: var(--orange-deep) }
+
+  /* --- P6 · cascata clicável (usa .waterfall do style.css) --- */
+  button.obs-wf-row{ -webkit-appearance: none; appearance: none; width: 100%; background: transparent; border: 0; border-bottom: 1px dashed rgba(43,24,16,.12); color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 6px }
+  button.obs-wf-row:hover{ background: rgba(244,211,94,.2) }
+  button.obs-wf-row:last-child{ border-bottom: 0 }
+  .obs-wf-row .obs-x{ color: var(--coral); font-weight: 800 }
+  .obs-wf-detail{ display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; margin: 14px 0 }
+  .obs-kv{ display:grid; grid-template-columns: max-content minmax(0,1fr); gap: 5px 12px; align-content: start; background: var(--cream-2); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; font-family:'JetBrains Mono', monospace; font-size: 12.5px; margin: 0 }
+  .obs-kv dt{ font-weight: 700; color: var(--ink-soft) }
+  .obs-kv dd{ color: var(--ink); overflow-wrap: anywhere; margin: 0; white-space: pre-line }
+  .obs-kv dd.is-err{ color: var(--coral); font-weight: 700 }
+  .obs-kv dd.is-ok{ color: #3F5A12; font-weight: 700 }
+  .obs-wf-log{ background: var(--code-bg); color: var(--code-ink); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; font-family:'JetBrains Mono', monospace; font-size: 12px; line-height: 1.55 }
+  .obs-wf-q{ display:block; color: var(--yellow); margin-bottom: 8px; overflow-wrap: anywhere }
+  .obs-wf-l{ display:block; white-space: pre-wrap; overflow-wrap: anywhere; padding: 6px 8px; border-left: 3px solid #9BE08C; background: rgba(255,255,255,.05); border-radius: 6px }
+  .obs-wf-l.is-err{ border-left-color: #FF8A73 }
+  .obs-wf-log .btn{ margin-top: 10px }
+  .obs-wf-tip{ font-family:'Sora', sans-serif; font-size: 13px; color: var(--ink-soft); background: var(--cream-2); border: 2px dashed rgba(43,24,16,.35); border-radius: 14px; padding: 12px 14px }
+
+  /* --- P7 e P9 · classificadores --- */
+  .obs-sort{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 6px }
+  .obs-sort-item{ background: var(--cream-2); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; box-shadow: 3px 3px 0 var(--ink); display:flex; flex-direction: column; gap: 8px }
+  .obs-sort-t{ font-weight: 700; font-size: 14.5px; line-height: 1.35; color: var(--ink) }
+  .obs-sort-t code{ white-space: normal; overflow-wrap: anywhere }
+  .obs-sort-opts{ display:flex; flex-wrap: wrap; gap: 6px }
+  .obs-sort-opts button{ font-family:'Sora', sans-serif; font-size: 12.5px; font-weight: 700; background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 100px; padding: 4px 11px; cursor: pointer }
+  .obs-sort-opts button:hover:not(:disabled){ background: var(--yellow) }
+  .obs-sort-opts button:disabled{ cursor: default; opacity: .5 }
+  .obs-sort-opts button.is-right{ background: var(--olive); color: var(--paper); opacity: 1 }
+  .obs-sort-opts button.is-wrong{ background: var(--coral); color: var(--paper); opacity: 1 }
+  .obs-sort-item.is-ok{ background: #DCE9C4 }
+  .obs-sort-item.is-bad{ background: #FFE8DD }
+  .obs-sort-why{ font-size: 13px; color: var(--ink-soft); line-height: 1.45 }
+  .obs-sort-why b{ color: var(--ink) }
+
+  /* --- P8 · construtor OTEL_* --- */
+  .obs-env-form{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 18px; padding: 14px 16px; background: var(--cream-2); border: 1.5px dashed rgba(43,24,16,.35); border-radius: 14px; margin-bottom: 8px }
+  .obs-env-form label, .obs-env-field{ display:flex; flex-direction: column; gap: 6px; font-family:'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--ink); min-width: 0 }
+  .obs-env-form input[type="text"]{ width: 100% }
+  .obs-env-field .seg{ align-self: flex-start }
+  .obs-env-form .obs-inline{ display:flex; align-items: center; gap: 10px; flex-wrap: wrap }
+
+  /* --- P9 · convenções --- */
+  .obs-conv-feed{ display:grid; gap: 6px; margin: 4px 0 12px; min-height: 20px }
+  .obs-conv-span{ font-family:'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 8px 12px; overflow-wrap: anywhere; animation: obs-pop .25s ease-out }
+  .obs-conv-span .obs-k{ color: #9FD3E0 }
+  .obs-conv-span .obs-v{ color: #B5E0A1 }
+  .obs-conv-span .obs-bad{ color: #FF8A73; font-weight: 700 }
+
+  @media (max-width: 920px){
+    .obs-inc, .obs-wf-detail, .obs-ser-home, .obs-tri{ grid-template-columns: minmax(0,1fr) }
+    .obs-tri-arrow{ rotate: 90deg; justify-self: center }
+  }
+  @media (max-width: 600px){
+    /* code em linha tem white-space:nowrap herdado em alguns lugares: no celular, comando longo é cortado */
+    :not(pre) > code{ white-space: normal; overflow-wrap: anywhere }
+    .obs-env-form{ grid-template-columns: minmax(0,1fr) }
+    .obs-inc-infra{ grid-template-columns: repeat(2, minmax(0,1fr)) }
+    .obs-pct-axis, .obs-pct-line{ grid-template-columns: 50px minmax(0,1fr) 54px; gap: 6px }
+    .obs-pct-k, .obs-pct-v{ font-size: 11px }
+    .obs-pct-cat{ font-size: 17px; top: 40% }
+    .obs-pct-cat.is-slow{ font-size: 30px }
+    /* trilha estreita: o rótulo vai embaixo do gato, não do lado */
+    .obs-pct-line.is-req .obs-pct-track{ height: 60px }
+    .obs-pct-cat b, .obs-pct-cat.is-left b{ left: 50%; right: auto; top: calc(100% + 1px); transform: translateX(-50%); font-size: 10px }
+    .obs-sig-text{ font-size: 21px }
+    .obs-pct-ticks span{ font-size: 9.5px }
+    .obs-pct-ticks span:first-child{ display: none }
+    /* style.css centraliza os itens de .pg-controls; no celular o responsive.css vira coluna e os rótulos ficam desalinhados */
+    .playground .pg-controls{ align-items: flex-start }
+    .playground .pg-controls > label{ align-self: stretch }
+    .playground .seg.obs-seg-long{ flex-direction: column; border-radius: 14px; align-self: stretch }
+    .playground .seg.obs-seg-long button{ border-right: 0; border-bottom: 1.5px solid var(--ink); text-align: left }
+    .playground .seg.obs-seg-long button:last-child{ border-bottom: 0 }
+    .obs-rep{ font-size: 10px; padding: 2px 6px; gap: 4px }
+    .obs-rep i{ font-size: 14px }
+    #pg-series .readouts{ grid-template-columns: minmax(0,1fr) }
+    .ponte-tag{ white-space: normal }
+    /* tabelas de três colunas viram fichas empilhadas no celular */
+    table.tbl.obs-stack thead{ display: none }
+    table.tbl.obs-stack, table.tbl.obs-stack tbody, table.tbl.obs-stack tr, table.tbl.obs-stack td{ display: block; width: 100% }
+    table.tbl.obs-stack tr{ padding: 10px 0; border-bottom: 1px dashed rgba(43,24,16,.25) }
+    table.tbl.obs-stack tr:last-child{ border-bottom: 0 }
+    table.tbl.obs-stack tbody tr:nth-child(even){ background: rgba(245,233,207,.55) }
+    table.tbl.obs-stack td, table.tbl.obs-stack tbody tr:nth-child(even) td{ border-bottom: 0; padding: 3px 14px; background: transparent }
+    table.tbl.obs-stack td.obs-nowrap{ white-space: normal; overflow-wrap: anywhere }
+    table.tbl.obs-stack td:first-child{ color: var(--ink); font-weight: 600 }
+    table.tbl.obs-stack td[data-k]::before{ content: attr(data-k); display: block; font-family:'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--orange-deep); margin-top: 4px }
+  }
+  .step .gates, .termo .gates, .tbl .gates{ border-radius: 10px }
+</style>
+</head>
+<body style="--lesson:#FF6B35">
+
+<div class="read-progress" aria-hidden="true"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html">🐈 Balaio de Gatos <span class="pt">DevOps</span></a>
+    <div class="nav-links">
+      <a class="home" href="index.html">← DevOps</a>
+      <a href="#m1">Por quê</a>
+      <a href="#m2">Pilares</a>
+      <a href="#m3">Medir</a>
+      <a href="#m4">OTel</a>
+      <a href="#pratica">Prática</a>
+      <a href="#lab">Lab</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#cola">Cola</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="topo">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge"><span class="dot"></span> DevOps · Live · Pós Tech FIAP · DevOps e Arquitetura Cloud</div>
+        <h1>
+          Painel <span class="scratch">verde</span>,<br>
+          tigela da Mel<br>
+          <span class="accent">vazia.</span>
+        </h1>
+        <p>
+          Observabilidade na prática: métrica, log, trace, p95, OpenTelemetry e a stack Grafana com Prometheus, Loki e Tempo. Parece sopa de letrinha. Aqui tudo vira uma sexta à noite na Bigode Petshop, a lojinha do abrigo.
+          A gente segue o pedido de ração da Mel do gráfico até a linha de log que conta o que deu errado. Mexe nos simuladores e vê os números mudarem.
+        </p>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>4</strong><span>módulos</span></div>
+          <div class="hero-stat"><strong>9</strong><span>simuladores</span></div>
+          <div class="hero-stat"><strong>4</strong><span>demos</span></div>
+          <div class="hero-stat"><strong>10</strong><span>perguntas</span></div>
+        </div>
+        <div class="hero-ctas">
+          <a href="#mapa" class="hero-cta">Bora começar 🐾</a>
+          <a href="#pratica" class="hero-cta ghost">Ir pra prática</a>
+        </div>
+      </div>
+      <div class="cat-scene" aria-hidden="true">
+        <span class="float-cat c1">🐈</span>
+        <span class="float-cat c2">🥣</span>
+        <span class="float-cat c3">📈</span>
+        <span class="float-cat c4">🐈‍⬛</span>
+        <span class="float-cat c5">🐾</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="cat-strip" aria-hidden="true">
+  <div class="cat-strip-inner">
+    <span>⚖️ MÉTRICAS</span><span>📓 LOGS</span><span>🐾 TRACES</span><span>🏷️ TRACE_ID</span><span>🐈 P95</span><span>🥣 SINAIS DE OURO</span><span>📡 OPENTELEMETRY</span><span>🏠 COLLECTOR</span><span>⚖️ PROMETHEUS</span><span>📓 LOKI</span><span>🐾 TEMPO</span><span>📊 GRAFANA</span>
+    <span>⚖️ MÉTRICAS</span><span>📓 LOGS</span><span>🐾 TRACES</span><span>🏷️ TRACE_ID</span><span>🐈 P95</span><span>🥣 SINAIS DE OURO</span><span>📡 OPENTELEMETRY</span><span>🏠 COLLECTOR</span><span>⚖️ PROMETHEUS</span><span>📓 LOKI</span><span>🐾 TEMPO</span><span>📊 GRAFANA</span>
+  </div>
+</div>
+
+<!-- ======================= MAPA DA AULA ======================= -->
+<section class="chapter" id="mapa">
+  <div class="container">
+    <span class="chapter-number">00 · O cenário</span>
+    <h2>Sexta à noite na <span class="accent">Bigode Petshop</span>.</h2>
+    <p class="lead">A lojinha online que paga as contas do abrigo vende ração, areia e arranhador. Atrás do botão "finalizar", o checkout conversa com catálogo, estoque e pagamentos.</p>
+
+    <h3 class="sub-title">Quem é quem nesta aula</h3>
+    <div class="elenco">
+      <div class="personagem"><span class="p-emoji">🐈</span><strong>Mel</strong>
+        <span class="p-papel">o pedido ped-0001</span><p>A ração dela é a requisição que a gente segue. Cada parada vira um span.</p></div>
+      <div class="personagem"><span class="p-emoji">🛒</span><strong>A tutora da Mel</strong>
+        <span class="p-papel">a cliente 8831</span><p>Se ela descobre o defeito antes do alerta, faltou observabilidade.</p></div>
+      <div class="personagem"><span class="p-emoji obs-big">🐈</span><strong>Garfield</strong>
+        <span class="p-papel">o pedido de 10 s</span><p>O caso extremo. A média esconde o Garfield; o percentil mostra.</p></div>
+      <div class="personagem"><span class="p-emoji">🐈‍⬛</span><strong>Salem, Bento, Pipoca e Estrela</strong>
+        <span class="p-papel">os outros pedidos</span><p>Viram linhas de log e, se alguém vacilar, labels que explodem o painel.</p></div>
+      <div class="personagem"><span class="p-emoji">🔦</span><strong>A cuidadora de ronda</strong>
+        <span class="p-papel">o plantão</span><p>Recebe o alerta de madrugada e faz as quatro perguntas do incidente.</p></div>
+      <div class="personagem"><span class="p-emoji">📡</span><strong>A central do abrigo</strong>
+        <span class="p-papel">o OpenTelemetry Collector</span><p>Recebe o sinal das coleiras e despacha cada coisa pro arquivo certo.</p></div>
+    </div>
+
+    <h3 class="sub-title">O caminho de hoje</h3>
+    <div class="agenda">
+      <a class="agenda-item" href="#m1"><span class="agenda-n">01</span><strong>Por que observabilidade</strong><span class="agenda-d">A sexta em que a Mel ficou sem ração</span></a>
+      <a class="agenda-item" href="#m2"><span class="agenda-n">02</span><strong>Os três pilares</strong><span class="agenda-d">A balança, o diário e o rastro de patinhas</span></a>
+      <a class="agenda-item" href="#m3"><span class="agenda-n">03</span><strong>O que medir</strong><span class="agenda-d">Sinais de ouro, RED e USE</span></a>
+      <a class="agenda-item" href="#m4"><span class="agenda-n">04</span><strong>OpenTelemetry</strong><span class="agenda-d">A coleira universal com chip</span></a>
+      <a class="agenda-item special" href="#pratica"><span class="agenda-n">🧪</span><strong>Agora na prática</strong><span class="agenda-d">Quatro demos e o lab pra rodar em casa</span></a>
+    </div>
+
+    <h3 class="sub-title mt-l">O que você leva daqui</h3>
+    <div class="promise">
+      <div><b>Decidir</b>Bater o olho numa pergunta de plantão e saber qual sinal responde.</div>
+      <div><b>Instrumentar</b>Emitir telemetria sem casar o código com fornecedor.</div>
+      <div><b>Investigar</b>Do pico no gráfico ao rastro do pedido, e dali à linha de log que conta o porquê.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MÓDULO 01 · POR QUE OBSERVABILIDADE ======================= -->
+<section class="chapter tinted" id="m1">
+  <div class="container">
+    <div class="module-head">
+      <span class="mod-num">01</span>
+      <span class="mod-meta"><strong>Módulo 01 · Por que observabilidade</strong>Quando quebra e ninguém sabe dizer por quê</span>
+    </div>
+    <h2>A sexta em que a Mel <span class="accent">ficou sem ração</span>.</h2>
+    <p class="lead">Primeiro o drama, depois a ferramenta. Ninguém instala Grafana por paixão.</p>
+
+    <!-- SLIDE 4 -->
+    <h3 class="sub-title">O incidente que ninguém viu <span class="tag ink">sexta, 23h40</span></h3>
+    <div class="two-col lean">
+      <div class="prose">
+        <p>A tutora da Mel escolhe a ração, clica em finalizar e lê na tela: "pedido confirmado! 😺". Mentira. O checkout da Bigode Petshop passou a responder <strong>HTTP 200</strong> com o carrinho zerado.</p>
+        <p>Nos painéis, tudo verde: CPU, memória e disco tranquilos. O autoscaling viu a CPU subir, achou que era venda boa e pôs mais réplicas no ar, todas com o mesmo defeito. Ele <strong>escalou a falha</strong>.</p>
+        <p>Passaram <strong>6 horas</strong> até o time saber, e quem avisou foi uma tutora brava. Depois, mais <strong>4 horas</strong> caçando a causa em logs espalhados por dezenas de contêineres. A Mel dormiu com fome.</p>
+      </div>
+      <div class="card dark">
+        <span class="meta">A conta da sexta</span>
+        <div class="big-stat">10 h</div>
+        <p>de prejuízo com infra "saudável" e deploy "bem-sucedido". Sobrou capacidade, a entrega funcionou. Faltou <strong>visibilidade</strong>.</p>
+      </div>
+    </div>
+
+    <div class="cards-grid c3 mt-m">
+      <div class="card tight">
+        <span class="icon">✅</span>
+        <h3>200 não é "deu certo"</h3>
+        <p>O status conta como foi a conversa com o servidor, não se a tigela encheu. Carrinho vazio com 200 é perfeito pro protocolo.</p>
+      </div>
+      <div class="card tight">
+        <span class="icon">🔥</span>
+        <h3>Recurso não é experiência</h3>
+        <p>CPU e memória dizem se a máquina aguenta, não se a tutora comprou. Todo mundo olhava o fogão; ninguém olhava a tigela.</p>
+      </div>
+      <div class="card tight">
+        <span class="icon">📈</span>
+        <h3>Autoscaling amplifica</h3>
+        <p>Ele obedece à CPU. Defeito que gasta CPU vira "demanda" e ganha réplica: erro mais rápido e mais caro.</p>
+      </div>
+    </div>
+
+    <div class="playground" id="pg-incidente">
+      <span class="pg-kicker">🎮 Mexe aí</span>
+      <h3>Replay da sexta, 23h40</h3>
+      <p class="pg-sub">Avança olhando os painéis. Depois liga o contador de negócio e repete: qual gráfico teria gritado?</p>
+      <div class="pg-controls">
+        <button type="button" class="btn ghost" id="inc-prev">◀ voltar</button>
+        <button type="button" class="btn" id="inc-next">próximo passo ▶</button>
+        <span class="seg obs-seg-long" role="group" aria-label="Métrica de negócio">
+          <button type="button" aria-pressed="true" data-biz="0">sem métrica de negócio</button>
+          <button type="button" aria-pressed="false" data-biz="1">com pedidos finalizados/min</button>
+        </span>
+        <button type="button" class="btn ghost" id="inc-reset">↺ do começo</button>
+      </div>
+      <div class="obs-inc">
+        <div>
+          <div class="obs-inc-label">Painel de infraestrutura</div>
+          <div class="obs-inc-infra">
+            <div class="obs-gauge"><b>CPU</b><span id="inc-cpu">ok</span></div>
+            <div class="obs-gauge"><b>memória</b><span>ok</span></div>
+            <div class="obs-gauge"><b>disco</b><span>ok</span></div>
+            <div class="obs-gauge"><b>status HTTP</b><span>200</span></div>
+          </div>
+          <div class="obs-inc-label">Réplicas do checkout</div>
+          <div class="obs-inc-reps" id="inc-reps"></div>
+          <div class="obs-inc-biz" id="inc-biz" hidden>
+            <div class="obs-inc-label">Negócio · pedidos finalizados por minuto</div>
+            <svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="52" x2="240" y2="52" stroke="#2B1810" stroke-width="1" stroke-dasharray="4 4" opacity=".4"/>
+              <polyline id="inc-line" fill="none" stroke="#C73E1D" stroke-width="3" stroke-linejoin="round" points="0,14 60,14"/>
+            </svg>
+            <span class="obs-inc-alert" id="inc-alert">🚨 alerta: zero pedido finalizado no minuto</span>
+          </div>
+        </div>
+        <ol class="timeline obs-inc-tl" id="inc-tl">
+          <li><strong class="tl-title">Sexta, 23h40</strong><p>200 com carrinho vazio.</p></li>
+          <li><strong class="tl-title">O autoscaling reage</strong><p>Réplica nova, mesmo defeito.</p></li>
+          <li><strong class="tl-title">+6 horas</strong><p>Uma tutora reclama.</p></li>
+          <li><strong class="tl-title">+4 horas</strong><p>Caça em logs espalhados.</p></li>
+          <li><strong class="tl-title">10 h de prejuízo</strong><p>Painel verde o tempo todo.</p></li>
+        </ol>
+      </div>
+      <div class="readouts">
+        <div class="readout good"><span>painéis de infra</span><strong>verdes</strong></div>
+        <div class="readout obs-small" id="inc-who-box"><span>quem avisou</span><strong id="inc-who">ninguém</strong></div>
+        <div class="readout obs-small" id="inc-know-box"><span>até o time saber</span><strong id="inc-know">…</strong></div>
+        <div class="readout obs-small" id="inc-hunt-box"><span>procurando a causa</span><strong id="inc-hunt">…</strong></div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="inc-out">Aperta "próximo passo" pra começar a sexta.</div>
+    </div>
+    <p class="obs-mini">Quase nada das 10 horas foi conserto: foi descobrir que havia problema, e onde. É isso que a aula ataca.</p>
+
+    <p class="quote-line">Medir a máquina não é medir a experiência. E a automação não escolhe lado: acelera o acerto e o erro.</p>
+
+    <!-- SLIDE 5 -->
+    <h3 class="sub-title mt-l">O alarme de fumaça e o detetive <span class="tag ink">a definição de entrevista</span></h3>
+    <div class="prose">
+      <p><strong>Monitoramento</strong> confere o que alguém já imaginou (o site caiu? o disco passou de 80%?) e responde <strong>o quê</strong>. <strong>Observabilidade</strong> é fazer, sem deploy, a pergunta que ninguém previu: "o checkout ficou lento só pros tutores premium do sul depois da versão 1.4.2?". Ela responde <strong>por quê</strong> e <strong>onde</strong>.</p>
+    </div>
+    <div class="versus mt-m">
+      <div class="versus-side cool">
+        <div class="versus-head">Monitoramento <small>o alarme de fumaça</small></div>
+        <div class="versus-body"><ul>
+          <li>Estados <strong>conhecidos</strong>: tá no ar? passou do limite?</li>
+          <li>Painel e alerta criados <strong>antes</strong></li>
+          <li>Dado agregado, barato, de baixa cardinalidade</li>
+          <li>Responde <strong>"o quê"</strong></li>
+          <li>É o alarme tocando</li>
+        </ul></div>
+      </div>
+      <div class="versus-side hot">
+        <div class="versus-head">Observabilidade <small>o detetive</small></div>
+        <div class="versus-body"><ul>
+          <li>Pergunta <strong>nova</strong>, sem deploy novo</li>
+          <li>Telemetria cheia de <strong>contexto</strong></li>
+          <li>Fatia por cliente, versão, rota, região e trace</li>
+          <li>Responde <strong>"por quê"</strong> e <strong>"onde"</strong></li>
+          <li>É a investigação depois do alarme</li>
+        </ul></div>
+      </div>
+    </div>
+
+    <div class="callout regra">
+      <div class="callout-title"><span class="ico">🔢</span> Palavra que volta a aula toda · cardinalidade</div>
+      <p>Quantos valores diferentes um campo pode ter. "Ambiente" tem três; "id do tutor", um por cliente. Monitoramento vive de pouca cardinalidade, observabilidade precisa de muita, e por isso custa mais.</p>
+    </div>
+    <div class="callout cuidado">
+      <div class="callout-title"><span class="ico">⚠️</span> Erro comum · "uma substitui a outra"</div>
+      <p>Não substitui. O alarme barato é o que acorda a cuidadora de ronda; o detetive vem depois. Arrancar o alarme porque contratou detetive é esperar o fogo pra investigar.</p>
+    </div>
+    <p class="obs-mini">Ferramenta não inventa o dado que a aplicação não emitiu. E quando a conta pesa, quem segura é cardinalidade, amostragem e retenção.</p>
+    <p class="quote-line">Observabilidade é o quanto dá pra entender o sistema por dentro a partir do que ele conta pra fora.</p>
+
+    <!-- SLIDE 6 -->
+    <h3 class="sub-title mt-l">As quatro perguntas da ronda <span class="tag ink">a anatomia de um incidente</span></h3>
+    <div class="prose">
+      <p>Alerta às 3 da manhã. A cuidadora de ronda faz sempre estas perguntas, e cada uma tem um sinal dono:</p>
+    </div>
+    <div class="steps mt-s">
+      <div class="step"><span class="step-n">1</span><h3>Está quebrado?</h3><p>Erro e latência comparados com a meta.</p><span class="answer">Métricas</span></div>
+      <div class="step"><span class="step-n">2</span><h3>Onde quebrou?</h3><p>Qual serviço, qual salto, qual dependência.</p><span class="answer">Traces</span></div>
+      <div class="step"><span class="step-n">3</span><h3>Por que quebrou?</h3><p>A exceção, o payload, a query, o timeout.</p><span class="answer">Logs</span></div>
+      <div class="step"><span class="step-n">4</span><h3>Já voltou?</h3><p>O conserto segurou com o tempo?</p><span class="answer">Métricas</span></div>
+    </div>
+    <div class="callout analogia">
+      <div class="callout-title"><span class="ico">🩺</span> Na clínica do Dr. Bigodes</div>
+      <p>Termômetro (métrica), raio-x pra achar onde dói (trace), exame da causa (log) e termômetro de novo. O incidente dura a soma das perguntas sem resposta: sem trace, o "onde" custa horas de palpite.</p>
+    </div>
+    <p class="quote-line">Quem cria observabilidade não é a ferramenta: é instrumentação, convenção e alguém olhando.</p>
+  </div>
+</section>
+
+<!-- ======================= MÓDULO 02 · OS TRÊS PILARES ======================= -->
+<section class="chapter" id="m2">
+  <div class="container">
+    <div class="module-head">
+      <span class="mod-num">02</span>
+      <span class="mod-meta"><strong>Módulo 02 · Os três pilares</strong>O que cada sinal responde, quanto custa e onde falha</span>
+    </div>
+    <h2>A balança, o diário e o <span class="accent">rastro de patinhas</span>.</h2>
+    <p class="lead">O vocabulário do resto da aula, numa linha: os três sinais só valem quando levam o mesmo número de coleira.</p>
+
+    <!-- SLIDE 8 -->
+    <h3 class="sub-title">Três pilares, três respostas <span class="tag ink">vocabulário essencial</span></h3>
+    <p class="obs-mini"><strong>Telemetria</strong> é tudo o que o software conta de si enquanto roda. Vem em três formatos que não competem: cada um responde uma coisa.</p>
+    <div class="cards-grid c3 mt-m">
+      <div class="card hover-lift">
+        <span class="num-badge">01</span>
+        <span class="icon">⚖️</span>
+        <h3>Métricas</h3>
+        <span class="gates">a balança e o termômetro</span>
+        <p>Números agregados no tempo, bons pra alertar e ver tendência. <strong>Perdem o caso individual</strong>: 2% falharam, mas quais?</p>
+      </div>
+      <div class="card hover-lift">
+        <span class="num-badge">02</span>
+        <span class="icon">📓</span>
+        <h3>Logs</h3>
+        <span class="gates">o diário da cuidadora</span>
+        <p>Eventos soltos, com hora, mensagem e contexto. Pesam, porque guardam tudo, e explicam o <strong>porquê</strong> de um caso.</p>
+      </div>
+      <div class="card hover-lift">
+        <span class="num-badge">03</span>
+        <span class="icon">🐾</span>
+        <h3>Traces</h3>
+        <span class="gates">o rastro de patinhas</span>
+        <p>O caminho de um pedido pelos serviços: onde o tempo foi e qual dependência quebrou. Só eles veem o que acontece <strong>entre</strong> um serviço e outro.</p>
+      </div>
+    </div>
+
+    <div class="obs-tri" aria-label="O pedido da Mel gera os três sinais com o mesmo trace_id">
+      <div class="obs-tri-src"><span class="obs-e">🥣</span><strong>o pedido da Mel</strong><code>POST /finalizar</code></div>
+      <div class="obs-tri-arrow" aria-hidden="true">➜</div>
+      <div class="obs-tri-outs">
+        <div><span class="obs-e">⚖️</span><b>um ponto na métrica</b><span class="obs-d">soma no total e no histograma de latência</span></div>
+        <div><span class="obs-e">🐾</span><b>um span no trace</b><code>trace_id 4bf92f3577b34da6a3ce929d0e0e4736</code></div>
+        <div><span class="obs-e">📓</span><b>uma linha de log</b><code>"trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"</code></div>
+      </div>
+    </div>
+
+    <div class="callout regra">
+      <div class="callout-title"><span class="ico">🏷️</span> A ideia que amarra tudo · o número da coleira</div>
+      <p>Com o mesmo <strong>trace_id</strong> nas três, você pula de uma pra outra. Sem ele, são três ferramentas instaladas e investigação nenhuma.</p>
+    </div>
+    <p class="obs-mini">Log é o mais caro; trace se segura com amostragem; métrica sai barata, se ninguém explodir a cardinalidade. (Os <strong>profiles</strong>, um quarto sinal, ficam pra depois.)</p>
+
+    <!-- SLIDE 9 -->
+    <h3 class="sub-title mt-l">A balança tem quatro modelos <span class="tag ink">pilar 1 de 3 · métricas</span></h3>
+    <div class="tbl-scroll mt-s">
+      <table class="tbl">
+        <thead><tr><th>Tipo</th><th>Em gatês</th><th>O que lembrar</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Counter</strong></td><td><span class="gates">quantos sachês já saíram</span></td><td>Só cresce: pedidos, erros, mensagens. Sempre com <code>rate()</code>.</td></tr>
+          <tr><td><strong>Gauge</strong></td><td><span class="gates">a ração na tigela agora</span></td><td>Sobe e desce: réplicas prontas, fila, memória. Vale o valor atual.</td></tr>
+          <tr><td><strong>Histogram</strong></td><td><span class="gates">quantos jantaram em cada faixa</span></td><td>Conta em faixas (até 10 ms, 100 ms, 1 s). Dele saem <strong>p95</strong> e <strong>p99</strong>: é o tipo da latência e do tamanho.</td></tr>
+          <tr><td><strong>Summary</strong></td><td><span class="gates">cada cuidadora com sua conta</span></td><td>Cada réplica calcula o seu percentil, e eles não somam: média de p95 não é p95. <strong>Evite.</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col lean mt-m">
+      <div class="prose">
+        <p><strong>Cada combinação de labels vira uma série temporal</strong>: <code>http_requests_total{rota="/pedidos", status="500"}</code> é uma; troca o status e nasce outra. Por isso id de pedido ou de tutor nunca vira label.</p>
+        <p><strong>Percentil</strong> enfileira as esperas e mostra a cauda, onde mora o tutor irritado. p95 de 200 ms: 95 de cada 100 pedidos saíram em até 200 ms.</p>
+      </div>
+      <div class="card dark">
+        <span class="meta">A conta da janta</span>
+        <p style="font-size:17px">Cem pedidos de <strong>10 ms</strong> e o do Garfield, de <strong>10 s</strong>, dão média de</p>
+        <div class="big-stat">109 ms</div>
+        <p>Ninguém esperou isso. A tutora do Garfield ficou 10 segundos olhando a tela, e foi ela que abriu o ticket.</p>
+        <p><strong>A média consola. O percentil denuncia.</strong></p>
+      </div>
+    </div>
+
+    <div class="playground" id="pg-media">
+      <span class="pg-kicker">🎮 Mexe aí</span>
+      <h3>A média esconde o Garfield</h3>
+      <p class="pg-sub">Começa no cenário do slide. A régua é logarítmica: cada marca vale dez vezes a anterior.</p>
+      <div class="pg-controls">
+        <label>pedidos rápidos <input type="range" id="pct-nf" min="1" max="500" step="1" value="100"> <output id="pct-nf-v">100</output></label>
+        <label>tempo dos rápidos <input type="range" id="pct-vf" min="1" max="200" step="1" value="10"> <output id="pct-vf-v">10 ms</output></label>
+        <label>Garfields (lentos) <input type="range" id="pct-ns" min="0" max="60" step="1" value="1"> <output id="pct-ns-v">1</output></label>
+        <label>tempo dos lentos <input type="range" id="pct-vs" min="0.5" max="30" step="0.5" value="10"> <output id="pct-vs-v">10 s</output></label>
+        <button type="button" class="btn ghost" id="pct-reset">↺ cenário do slide</button>
+      </div>
+      <div class="obs-pct" id="pct-chart" aria-hidden="true"></div>
+      <div class="readouts">
+        <div class="readout" id="pct-r-mean"><span>média</span><strong id="pct-mean">109 ms</strong></div>
+        <div class="readout" id="pct-r-p50"><span>p50</span><strong id="pct-p50">10 ms</strong></div>
+        <div class="readout" id="pct-r-p95"><span>p95</span><strong id="pct-p95">10 ms</strong></div>
+        <div class="readout" id="pct-r-p99"><span>p99</span><strong id="pct-p99">10 ms</strong></div>
+        <div class="readout hot" id="pct-r-max"><span>pior caso</span><strong id="pct-max">10 s</strong></div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="pct-out">Mexe nos controles.</div>
+    </div>
+
+    <div class="callout analogia">
+      <div class="callout-title"><span class="ico">⚖️</span> No abrigo · a pesagem da ninhada</div>
+      <p>Pesa nove filhotes junto com o Garfield e divide: pela média, a ninhada parece rechonchuda, e nenhum filhote engordou. Use p95 no dia a dia; p99 quando a cauda dói, tipo pagamento.</p>
+    </div>
+
+    <!-- SLIDE 10 -->
+    <h3 class="sub-title mt-l">Ficha ou caixa de papelão <span class="tag ink">pilar 2 de 3 · logs</span></h3>
+    <p class="obs-mini">Log que ajuda às 3 da manhã depende do <strong>formato</strong>. Duas cuidadoras anotando o problema da tutora da Mel:</p>
+    <div class="versus mt-m">
+      <div class="versus-side bad">
+        <div class="versus-head">Texto livre <small>o diário em texto corrido</small></div>
+        <div class="versus-body">
+          <figure class="code">
+            <figcaption>checkout.log <span class="lang">text</span></figcaption>
+            <pre><code class="lang-text">2026-11-12 23:41:07 ERRO falha ao
+   finalizar carrinho do usuario 8831
+   (tentativa 2)</code></pre>
+          </figure>
+          <ul>
+            <li>Não filtra por campo nem agrega</li>
+            <li>A regex quebra quando a frase muda</li>
+            <li>Sem ligação com o trace ou o contêiner</li>
+          </ul>
+        </div>
+      </div>
+      <div class="versus-side good">
+        <div class="versus-head">JSON estruturado <small>a ficha com campos</small></div>
+        <div class="versus-body">
+          <figure class="code">
+            <figcaption>checkout.log <span class="lang">json</span></figcaption>
+            <pre><code class="lang-json">{"ts":"2026-11-12T23:41:07Z","level":"error",
+ "service":"checkout","env":"prod",
+ "msg":"falha ao finalizar carrinho",
+ "pedido_id":"ped-0001","user_id":"8831",
+ "retry":2,"duration_ms":1423,
+ "trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}</code></pre>
+          </figure>
+          <ul>
+            <li>Filtra, agrega e até vira métrica</li>
+            <li>O <strong>trace_id</strong> leva ao rastro do pedido</li>
+            <li>Senha, token e dado pessoal: nunca</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout analogia">
+      <div class="callout-title"><span class="ico">📦</span> No abrigo · a caixa de papelão e a ficha</div>
+      <p>Uma cuidadora joga as vacinas numa caixa de papelão; a outra preenche uma ficha por gato. "Quem tomou a V4 em novembro?" é coisa de cinco minutos com a ficha e de um domingo com a caixa.</p>
+    </div>
+    <div class="callout regra">
+      <div class="callout-title"><span class="ico">🔒</span> Regra pra repetir em voz alta</div>
+      <p><strong>Log não é lugar de senha, token, cartão nem dado pessoal.</strong> Ele acaba em tela compartilhada e em ferramenta de terceiro. Pra identificar alguém, id interno, nunca CPF.</p>
+    </div>
+
+    <div class="playground" id="pg-logs">
+      <span class="pg-kicker">🎮 Mexe aí</span>
+      <h3>Caixa de papelão × ficha</h3>
+      <p class="pg-sub">Seis eventos nos dois formatos (o das 23:41:07 é o do slide). Compara o grep com o filtro por campo.</p>
+      <div class="pg-controls">
+        <span class="seg" role="group" aria-label="Formato do log">
+          <button type="button" aria-pressed="true" data-fmt="texto">📦 texto livre</button>
+          <button type="button" aria-pressed="false" data-fmt="json">🗂️ JSON</button>
+        </span>
+        <span class="obs-pick" role="group" aria-label="Pergunta">
+          <button type="button" class="btn ghost small" aria-pressed="true" data-q="erros">só os erros</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-q="user">erros da cliente 8831</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-q="agg">erros por serviço</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-q="trace">o rastro do ped-0001</button>
+        </span>
+      </div>
+      <div class="obs-log-query"><span>consulta</span><code id="log-q">grep "ERRO"</code></div>
+      <div class="obs-logview" id="log-view" aria-live="polite"></div>
+      <div class="obs-log-agg" id="log-agg" hidden></div>
+      <div class="readouts">
+        <div class="readout good"><span>linhas certas</span><strong id="log-hit">2</strong></div>
+        <div class="readout hot"><span>falsos positivos</span><strong id="log-false">0</strong></div>
+        <div class="readout"><span>ficaram de fora</span><strong id="log-miss">1</strong></div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="log-out">Escolhe o formato e a pergunta.</div>
+    </div>
+
+    <!-- SLIDE 11 -->
+    <h3 class="sub-title mt-l">O rastro do pedido <span class="tag ink">pilar 3 de 3 · traces</span></h3>
+    <div class="prose">
+      <p>Pouca gente usa trace, e é ele que mais encurta incidente. Ele é feito de <strong>spans</strong>: cada parada do pedido, com começo, fim, pai e anotações. O span sem pai é a <strong>raiz</strong>, a requisição que entrou na loja.</p>
+    </div>
+    <div class="two-col mt-m">
+      <div class="tbl-scroll">
+        <table class="tbl">
+          <thead><tr><th>Campo</th><th>Pra que serve</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">trace_id</td><td>A jornada inteira; liga ao log. <span class="gates">o número da coleira</span></td></tr>
+            <tr><td class="mono">span_id / parent</td><td>Montam a árvore; sem pai é raiz. <span class="gates">a pegada e a anterior</span></td></tr>
+            <tr><td class="mono">name e kind</td><td>Operação e papel; desenham o mapa de serviços. <span class="gates">o cômodo e quem atendeu</span></td></tr>
+            <tr><td class="mono">attributes</td><td>A alta cardinalidade: pedido.id, user.id, versão. <span class="gates">a anotação da parada</span></td></tr>
+            <tr><td class="mono">status</td><td>Sem marcar o erro, o span parece saudável. <span class="gates">a plaquinha 😺 ou 😿</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <figure class="code" style="margin-top:0">
+          <figcaption>o pedido de ração da Mel <span class="lang">text</span></figcaption>
+          <pre><code class="lang-text">POST /finalizar          182 ms
+├─ catalogo  /itens       18 ms
+├─ estoque   /reservar    12 ms
+├─ redis GET preco         1 ms
+├─ postgres INSERT         9 ms
+└─ pagamentos /cobrar    140 ms  ← 77%</code></pre>
+        </figure>
+        <p class="obs-mini">De 182 ms, 140 num salto só: pagamentos, 77%. O trace mostra <strong>onde</strong> o tempo foi.</p>
+      </div>
+    </div>
+
+    <div class="callout gato">
+      <div class="callout-title"><span class="ico">🐈</span> O palpite errado</div>
+      <p>Sem trace, o time chuta "é o banco" e cria índice. Ganha 9 ms e o p95 nem pisca. Quem mia mais alto nem sempre é quem tá com fome.</p>
+    </div>
+
+    <div class="playground" id="pg-cascata">
+      <span class="pg-kicker">🎮 Clica nos spans</span>
+      <h3>O pedido de ração da Mel, por dentro</h3>
+      <p class="pg-sub">Abre um span, quebra o pagamento com e sem <code>SetStatus</code>, "otimiza o banco" e pula pro log.</p>
+      <div class="pg-controls">
+        <span class="obs-pick" role="group" aria-label="Cenário">
+          <button type="button" class="btn ghost small" aria-pressed="true" data-wf="ok">😺 pedido aprovado</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-wf="nostatus">💥 falha sem SetStatus</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-wf="status">💥 falha com SetStatus</button>
+        </span>
+        <button type="button" class="btn ghost small obs-toggle" id="wf-db" aria-pressed="false">🧪 criar índice no banco</button>
+        <button type="button" class="btn small" id="wf-logs">🔗 logs deste trace</button>
+      </div>
+      <div class="waterfall">
+        <div class="wf-axis"><span>span</span><span class="wf-scale"><span>0</span><span id="wf-mid">91 ms</span><span id="wf-end">182 ms</span></span><span>dur.</span></div>
+        <div id="wf-rows"></div>
+      </div>
+      <p class="obs-legend">O slide só dá a duração: aqui os filhos vêm em fila (180 ms dentro dos 182 da raiz). Ids de exemplo.</p>
+      <div class="obs-wf-detail">
+        <dl class="obs-kv" id="wf-kv"></dl>
+        <div id="wf-side">
+          <div class="obs-wf-tip" id="wf-tip">Dica: clica em <strong>pagamentos /cobrar</strong> e depois em <strong>🔗 logs deste trace</strong>.</div>
+          <div class="obs-wf-log" id="wf-log" hidden></div>
+        </div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="wf-out">Clica num span.</div>
+    </div>
+
+    <div class="prose">
+      <p>Serviço sem instrumentação vira buraco no rastro. Gerar e enviar o trace custa microssegundos; guardar é que pesa. Daí a <strong>amostragem</strong>: uma fração, tipo 25%, decidida pro pedido inteiro, ou por cauda, no fim, pra não perder erro.</p>
+    </div>
+    <p class="quote-line">Nenhum outro sinal cruza a fronteira entre serviços. É por ele que aparece a dependência que ninguém documentou.</p>
+
+    <!-- SLIDE 12 -->
+    <h3 class="sub-title mt-l">Cada pergunta tem seu sinal <span class="tag ink">tabela de decisão</span></h3>
+
+    <div class="playground" id="pg-sinal">
+      <span class="pg-kicker">🎮 Plantão simulado</span>
+      <h3>Qual sinal responde?</h3>
+            <div class="obs-sig-q" aria-live="polite">
+        <span class="obs-sig-n" id="sig-n">pergunta 1 de 9</span>
+        <span class="obs-sig-text" id="sig-q">Está quebrado?</span>
+        <span class="obs-sig-hint" id="sig-hint">a primeira pergunta de todo incidente</span>
+      </div>
+      <div class="pg-controls">
+        <span class="obs-pick" role="group" aria-label="Sinal" id="sig-opts">
+          <button type="button" class="btn ghost" data-sig="metrica">⚖️ Métrica</button>
+          <button type="button" class="btn ghost" data-sig="trace">🐾 Trace</button>
+          <button type="button" class="btn ghost" data-sig="log">📓 Log</button>
+        </span>
+        <button type="button" class="btn dark" id="sig-next" disabled>próxima ▶</button>
+      </div>
+      <div class="readouts">
+        <div class="readout good"><span>acertos</span><strong id="sig-ok">0</strong></div>
+        <div class="readout"><span>respondidas</span><strong id="sig-done">0 / 9</strong></div>
+        <div class="readout obs-small"><span>onde se olha</span><strong id="sig-tool">?</strong></div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="sig-out">Escolhe um sinal.</div>
+    </div>
+
+    <div class="tbl-scroll">
+      <table class="tbl obs-stack">
+        <thead><tr><th>Pergunta do plantão</th><th>Sinal</th><th>Onde se olha</th></tr></thead>
+        <tbody>
+          <tr><td>O checkout da loja está fora da meta de erro agora?</td><td data-k="sinal"><strong>Métrica</strong></td><td data-k="onde se olha">Prometheus + alerta</td></tr>
+          <tr><td>A latência do checkout piorou depois do deploy?</td><td data-k="sinal"><strong>Métrica</strong></td><td data-k="onde se olha">Prometheus, histograma por versão</td></tr>
+          <tr><td>Qual serviço está lento neste pedido?</td><td data-k="sinal"><strong>Trace</strong></td><td data-k="onde se olha">Tempo</td></tr>
+          <tr><td>Por que o ped-0001, da cliente 8831, falhou?</td><td data-k="sinal"><strong>Log</strong></td><td data-k="onde se olha">Loki, filtrando pelo trace_id</td></tr>
+          <tr><td>Afinal, quem chama o estoque?</td><td data-k="sinal"><strong>Trace</strong></td><td data-k="onde se olha">mapa de serviços (service graph)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout regra">
+      <div class="callout-title"><span class="ico">🏆</span> Regra de ouro</div>
+      <p>O que identifica um caso específico (<code>user.id</code>, <code>pedido.id</code>) vai pra <strong>atributo de span</strong> e <strong>campo de log</strong>. Nunca pra label de métrica.</p>
+    </div>
+
+    <div class="callout analogia">
+      <div class="callout-title"><span class="ico">🏷️</span> No abrigo · a etiqueta com o nome de cada gato</div>
+      <p>Três alas, três linhas no painel. Aí alguém etiqueta por nome de gato, num abrigo de 10 mil gatos: 10 mil linhas com histórico na memória, e o painel trava. É a <strong>explosão de cardinalidade</strong>. Ala, ambiente e rota são boas labels; ids, não.</p>
+    </div>
+
+    <div class="playground" id="pg-series">
+      <span class="pg-kicker">🎮 Mexe aí</span>
+      <h3>Uma série por combinação de labels</h3>
+      <p class="pg-sub">Liga e desliga as labels de <code>http_requests_total</code>. Depois põe o id de cada tutor.</p>
+      <div class="pg-controls">
+        <span class="obs-pick" role="group" aria-label="Labels da métrica">
+          <button type="button" class="btn ghost small" aria-pressed="true" data-label="rota">rota · 10</button>
+          <button type="button" class="btn ghost small" aria-pressed="true" data-label="status">status · 5</button>
+          <button type="button" class="btn ghost small" aria-pressed="true" data-label="ambiente">ambiente · 3</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-label="user_id">user_id · <span id="ser-users-l">10.000</span> tutores</button>
+          <button type="button" class="btn ghost small" aria-pressed="false" data-label="pedido_id">pedido_id · um por pedido</button>
+        </span>
+        <label>tutores distintos <input type="range" id="ser-users" min="0" max="3" step="1" value="2"> <output id="ser-users-v">10.000</output></label>
+        <button type="button" class="btn sage small" id="ser-move">🐾 levar os ids pro span e pro log</button>
+      </div>
+      <div class="readouts">
+        <div class="readout" id="ser-count-box"><span>séries da métrica</span><strong id="ser-count">150</strong></div>
+        <div class="readout obs-small"><span>a conta</span><strong id="ser-math">10 × 5 × 3</strong></div>
+        <div class="readout obs-small good" id="ser-verdict-box"><span>veredito</span><strong id="ser-verdict">😺 sossegado</strong></div>
+      </div>
+      <div class="obs-ser-meter" aria-hidden="true"><span id="ser-fill"></span></div>
+      <div class="obs-ser-scale" aria-hidden="true"><span>1</span><span>100</span><span>10 mil</span><span>1 milhão</span><span>sem teto</span></div>
+      <div class="obs-ser-example" id="ser-example"></div>
+      <div class="obs-ser-home" id="ser-home" hidden>
+        <div><b>🐾 atributo de span</b><code>user.id = "8831"</code> · <code>pedido.id = "ped-0001"</code></div>
+        <div><b>📓 campo de log</b><code>"user_id":"8831"</code> · <code>"pedido_id":"ped-0001"</code></div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="ser-out">Mexe nas labels.</div>
+    </div>
+
+    <p class="obs-mini">Sua loja já tem o problema? Esta consulta lista as dez métricas com mais séries e costuma entregar a label culpada:</p>
+    <figure class="code">
+      <figcaption>diagnóstico de cardinalidade <span class="lang">promql</span></figcaption>
+      <pre><code class="lang-promql">topk(10, count by (__name__)({__name__=~".+"}))</code></pre>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================= MÓDULO 03 · O QUE MEDIR ======================= -->
+<section class="chapter dark" id="m3">
+  <div class="container">
+    <div class="module-head">
+      <span class="mod-num">03</span>
+      <span class="mod-meta"><strong>Módulo 03 · O que medir</strong>O que pendurar na parede de cada serviço</span>
+    </div>
+    <h2>Quatro gráficos na <span class="accent">parede da loja</span>.</h2>
+    <p class="lead">Quem mede tudo acaba não medindo nada. Se a Bigode Petshop só pudesse pendurar quatro gráficos por serviço, seriam os sinais de ouro do SRE do Google.</p>
+
+    <!-- SLIDE 14 -->
+    <h3 class="sub-title">Os quatro gráficos de ouro <span class="tag yellow">golden signals · SRE do Google</span></h3>
+    <div class="steps">
+      <div class="step"><span class="step-n">01</span><h3>Latência</h3><span class="gates">quanto o gato demora pra vir quando chama</span><p>Quanto tempo leva. <strong>Separe sucesso de erro</strong>: erro costuma ser rápido e, misturado, melhora a média e mente.</p></div>
+      <div class="step"><span class="step-n">02</span><h3>Tráfego</h3><span class="gates">quantos tutores chegam</span><p>Quanta demanda entra. Sem tráfego, 0% de erro não é saúde: ninguém comprou.</p></div>
+      <div class="step"><span class="step-n">03</span><h3>Erros</h3><span class="gates">pedidos que falham ou saem vazios</span><p>Os <strong>explícitos</strong> (5xx) e os <strong>implícitos</strong> (200 com conteúdo errado), como a sexta das 23h40.</p></div>
+      <div class="step"><span class="step-n">04</span><h3>Saturação</h3><span class="gates">a caixa de areia quase cheia</span><p>O quanto já encheu o recurso que acaba primeiro: fila, conexões de banco, memória, disco. <strong>O único que avisa antes.</strong></p></div>
+    </div>
+
+    <h3 class="sub-title">Dois atalhos úteis</h3>
+    <div class="versus">
+      <div class="versus-side hot">
+        <div class="versus-head">RED <small>por serviço · a visão do tutor</small></div>
+        <div class="versus-body"><ul>
+          <li><strong>R</strong>ate: quantas requisições chegam</li>
+          <li><strong>E</strong>rrors: quantas falham</li>
+          <li><strong>D</strong>uration: quanto demoram</li>
+        </ul></div>
+      </div>
+      <div class="versus-side cool">
+        <div class="versus-head">USE <small>por recurso · a visão do zelador</small></div>
+        <div class="versus-body"><ul>
+          <li><strong>U</strong>tilization: quanto está em uso</li>
+          <li><strong>S</strong>aturation: quão cheio está</li>
+          <li><strong>E</strong>rrors: as falhas do recurso</li>
+        </ul></div>
+      </div>
+    </div>
+    <p class="quote-line">Alerte em RED. Investigue em USE.</p>
+
+    <div class="two-col lean mt-l">
+      <div class="prose">
+        <h3 class="sub-title">O gráfico que a infra não te dá</h3>
+        <p><strong>Se o checkout parasse de encher tigela, mas seguisse respondendo 200, qual gráfico seu mudaria?</strong> "Nenhum" quer dizer que falta <strong>métrica de negócio</strong> (confere no <a href="#pg-incidente">replay do módulo 1</a>).</p>
+      </div>
+      <div class="card yellow">
+        <span class="icon">🥣</span>
+        <h3>Seu próximo contador</h3>
+        <p><strong>Pedidos finalizados por minuto.</strong> Conta pedido que deu certo, não requisição HTTP, então não cai na conversa do status.</p>
+      </div>
+    </div>
+
+    <div class="callout analogia">
+      <div class="callout-title"><span class="ico">🐈</span> No abrigo · a hora da janta</div>
+      <p>Latência é quanto o gato demora pra vir; tráfego, quantos aparecem; erros, as tigelas que voltam erradas; saturação, a caixa de areia quase cheia, a única que avisa antes. E a métrica de negócio pergunta: quantas tigelas encheram de verdade?</p>
+    </div>
+
+    <div class="playground" id="pg-ouro">
+      <span class="pg-kicker">🎮 Monte o painel</span>
+      <h3>Qual sinal de ouro é esse?</h3>
+      <p class="pg-sub">Classifica cada medida. A resposta diz também se ela cai em RED (serviço) ou USE (recurso).</p>
+      <div class="obs-sort" id="ouro-list"></div>
+      <div class="readouts">
+        <div class="readout good"><span>acertos</span><strong id="ouro-ok">0</strong></div>
+        <div class="readout"><span>respondidas</span><strong id="ouro-done">0 / 8</strong></div>
+      </div>
+      <div class="pg-controls"><button type="button" class="btn ghost" id="ouro-reset">↺ recomeçar</button></div>
+      <div class="pg-out" aria-live="polite" id="ouro-out">Clica num sinal em cada cartão.</div>
+    </div>
+
+    <p class="obs-mini">Um dashboard que diga "tá tudo bem?" em dez segundos, com RED e a métrica de negócio, já salva o plantão. SLO e error budget (a meta em número e a sobra pra falhar) ficam pra outra aula.</p>
+  </div>
+</section>
+
+<!-- ======================= MÓDULO 04 · OPENTELEMETRY ======================= -->
+<section class="chapter" id="m4">
+  <div class="container">
+    <div class="module-head">
+      <span class="mod-num">04</span>
+      <span class="mod-meta"><strong>Módulo 04 · OpenTelemetry</strong>Instrumentar a aplicação de um lado, escolher quem guarda do outro</span>
+    </div>
+    <h2>Uma coleira só, <span class="accent">qualquer veterinário lê</span>.</h2>
+    <p class="lead">Falta emitir tudo isso sem casar com fornecedor. É o bloco que você mais vai usar no trabalho.</p>
+
+    <!-- SLIDE 16 -->
+    <h3 class="sub-title">Instrumenta uma vez, manda pra onde quiser <span class="tag ink">o problema que o OTel resolve</span></h3>
+    <div class="prose">
+      <p>Imagina cada clínica veterinária com chip de marca própria. Trocou de clínica? Troca o chip de todos os gatos. Foi assim por anos, com o agente do fornecedor dentro do seu código.</p>
+    </div>
+    <div class="versus mt-m">
+      <div class="versus-side bad">
+        <div class="versus-head">Antes <small>um agente proprietário por fornecedor</small></div>
+        <div class="versus-body"><ul>
+          <li>Biblioteca do fornecedor no código</li>
+          <li>Trocou de ferramenta? Reinstrumenta tudo</li>
+          <li>Formato fechado, nada portável</li>
+          <li>Dois destinos, dois agentes, o dobro de overhead</li>
+        </ul></div>
+      </div>
+      <div class="versus-side good">
+        <div class="versus-head">Depois <small>SDK neutro + OTLP + Collector</small></div>
+        <div class="versus-body"><ul>
+          <li>O código fala OTLP, protocolo aberto</li>
+          <li>Mudar de destino vira ajuste de configuração</li>
+          <li>Um dado só segue pra Prometheus, Loki e Tempo de uma vez</li>
+          <li>Da CNCF; traces, métricas e logs já estáveis</li>
+        </ul></div>
+      </div>
+    </div>
+    <p class="obs-mini">Open source, da mesma fundação do Kubernetes, com quase todo fornecedor dentro: você paga quem guarda e consulta. O trabalho de verdade é padronizar nomes e decidir a amostragem.</p>
+    <p class="quote-line">Escopo honesto: o OTel gera, coleta e transporta. Guardar, consultar e desenhar gráfico segue sendo escolha sua.</p>
+
+    <!-- SLIDE 17 -->
+    <h3 class="sub-title mt-l">Quatro peças e meia dúzia de variáveis <span class="tag ink">anatomia e configuração</span></h3>
+    <div class="cards-grid mt-s">
+      <div class="card tight"><span class="icon">🧩</span><h3>API e SDK</h3><span class="gates">o chip na coleira</span><p>Você chama a API; o SDK <strong>amostra, junta em lote e exporta</strong>. Os dois vivem na aplicação.</p></div>
+      <div class="card tight"><span class="icon">📡</span><h3>OTLP</h3><span class="gates">o sinal do chip</span><p>O protocolo na rede: <strong>gRPC na 4317</strong>, <strong>HTTP na 4318</strong>.</p></div>
+      <div class="card tight dark"><span class="icon">🏠</span><h3>Collector</h3><span class="gates">a central do abrigo</span><p>Processo à parte que recebe, processa e roteia. Mora junto da aplicação, em cada nó ou num gateway.</p></div>
+      <div class="card tight"><span class="icon">🏷️</span><h3>Convenções</h3><span class="gates">o mesmo nome pra mesma coisa</span><p>Nomes padronizados de atributo: sem eles, nada de correlação nem mapa de serviços.</p></div>
+    </div>
+
+    <div class="flow mt-m" aria-label="O caminho da telemetria">
+      <div class="flow-node"><span class="e">📦</span><span class="t">app + SDK</span><span class="s">gera spans, métricas e logs</span></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-node"><span class="e">📡</span><span class="t">OTLP</span><span class="s">gRPC 4317 · HTTP 4318</span></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-node is-on"><span class="e">🏠</span><span class="t">Collector</span><span class="s">recebe, processa, roteia</span></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-node"><span class="e">🗄️</span><span class="t">Prometheus · Loki · Tempo</span><span class="s">balanças · diários · rastros</span></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-node"><span class="e">📊</span><span class="t">Grafana</span><span class="s">o painel na parede</span></div>
+    </div>
+
+    <div class="two-col mt-m">
+      <div>
+        <figure class="code" style="margin-top:0">
+          <figcaption>configuração por ambiente, como no slide <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">OTEL_SERVICE_NAME=checkout
+OTEL_EXPORTER_OTLP_ENDPOINT=\
+  http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_RESOURCE_ATTRIBUTES=\
+  deployment.environment=prod,\
+  service.version=1.4.2
+OTEL_TRACES_SAMPLER=parentbased_traceidratio
+OTEL_TRACES_SAMPLER_ARG=0.25</code></pre>
+        </figure>
+        <p class="obs-legend">O slide quebrou as linhas com <code>\</code> pra caber na tela. Colado assim, o espaço no começo da linha seguinte deixa a variável vazia: use uma por linha, como no construtor.</p>
+      </div>
+      <div class="prose">
+        <p>Tudo se configura por <strong>variável de ambiente</strong>, com nomes iguais em qualquer linguagem: serviço, central, protocolo, atributos, amostragem. Vai num ConfigMap e troca sem reconstruir a imagem.</p>
+        <p><code>OTEL_TRACES_SAMPLER=parentbased_traceidratio</code> com <code>OTEL_TRACES_SAMPLER_ARG=0.25</code> guarda 25% dos traces, e a decisão vale pra requisição inteira.</p>
+      </div>
+    </div>
+
+    <div class="callout cuidado">
+      <div class="callout-title"><span class="ico">⚠️</span> Erro comum · "instalar o OTel é subir o Collector"</div>
+      <p>Não é. A central não enxerga dentro da casa: <strong>o dado nasce no SDK</strong>, na aplicação. A central só separa rastro, métrica e log e despacha cada um pro seu arquivo. Arquivo mudou de endereço? Muda a regra da central, não a coleira.</p>
+    </div>
+
+    <div class="playground" id="pg-env">
+      <span class="pg-kicker">🛠️ Construtor</span>
+      <h3>Monta as variáveis do OpenTelemetry</h3>
+      <p class="pg-sub">Valores do slide pra começar. Troca serviço, protocolo e amostragem e copia como variáveis ou ConfigMap.</p>
+      <div class="obs-env-form">
+        <label>OTEL_SERVICE_NAME <input type="text" id="env-svc" value="checkout" spellcheck="false" autocomplete="off"></label>
+        <label>host do Collector <input type="text" id="env-host" value="otel-collector" spellcheck="false" autocomplete="off"></label>
+        <label>deployment.environment <input type="text" id="env-env" value="prod" spellcheck="false" autocomplete="off"></label>
+        <label>service.version <input type="text" id="env-ver" value="1.4.2" spellcheck="false" autocomplete="off"></label>
+        <div class="obs-env-field"><span>protocolo OTLP</span>
+          <span class="seg" role="group" aria-label="Protocolo OTLP">
+            <button type="button" aria-pressed="true" data-proto="http">http/protobuf · 4318</button>
+            <button type="button" aria-pressed="false" data-proto="grpc">grpc · 4317</button>
+          </span>
+        </div>
+        <label>amostragem de traces (OTEL_TRACES_SAMPLER_ARG)
+          <span class="obs-inline"><input type="range" id="env-ratio" min="0" max="1" step="0.05" value="0.25"> <output id="env-ratio-v">0.25</output></span>
+        </label>
+        <div class="obs-env-field"><span>formato</span>
+          <span class="seg" role="group" aria-label="Formato da saída">
+            <button type="button" aria-pressed="true" data-out="env">variáveis</button>
+            <button type="button" aria-pressed="false" data-out="cm">ConfigMap</button>
+          </span>
+        </div>
+      </div>
+      <figure class="code" id="env-fig">
+        <figcaption><span id="env-file">checkout.env</span> <span class="lang" id="env-lang">bash</span></figcaption>
+        <pre><code class="lang-bash" id="env-code">OTEL_SERVICE_NAME=checkout
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment=prod,service.version=1.4.2
+OTEL_TRACES_SAMPLER=parentbased_traceidratio
+OTEL_TRACES_SAMPLER_ARG=0.25</code></pre>
+      </figure>
+      <div class="readouts">
+        <div class="readout"><span>porta do Collector</span><strong id="env-port">4318</strong></div>
+        <div class="readout good obs-small"><span>traces guardados</span><strong id="env-kept">25 de cada 100</strong></div>
+        <div class="readout good obs-small" id="env-name-box"><span>nome no mapa de serviços</span><strong id="env-name">checkout</strong></div>
+      </div>
+      <div class="pg-out" aria-live="polite" id="env-out">Mesmo nome de variável em qualquer linguagem.</div>
+    </div>
+    <p class="obs-mini">No lab dá pra mandar direto pro backend. Em produção a central compensa: segura fila e retentativa e limpa dado sensível.</p>
+
+    <!-- SLIDE 18 -->
+    <h3 class="sub-title mt-l">Convenções: cada nome no seu lugar <span class="tag ink">onde a correlação vive ou morre</span></h3>
+    <div class="two-col">
+      <div class="prose">
+        <ul class="paws">
+          <li><strong>Resource</strong> diz <em>quem emite</em>: <code>service.name</code>, <code>service.version</code>, <code>deployment.environment</code>. Vale pros três sinais e não muda por requisição.</li>
+          <li><strong>Atributo de span</strong> diz <em>o que aconteceu</em>: <code>http.request.method</code>, <code>http.route</code>, <code>http.response.status_code</code>. Muda a cada requisição.</li>
+          <li><strong><code>service.name</code> é obrigatório na prática</strong>: faltou, tudo chega como <code>unknown_service</code> e o mapa fica em branco.</li>
+          <li>Use <code>http.route</code>, o molde da rota, e nunca a URL com o id dentro.</li>
+          <li>Padronize antes do segundo serviço; no quinto, já é retrabalho em todos.</li>
+        </ul>
+      </div>
+      <div>
+        <figure class="code" style="margin-top:0">
+          <figcaption>certo × errado <span class="lang">yaml</span></figcaption>
+          <pre><code class="lang-yaml"># errado: cardinalidade infinita
+http.route: "/pedidos/ped-0001/itens"
+
+# certo: rota padronizada + url completa
+http.route: "/pedidos/{id}/itens"
+url.path:   "/pedidos/ped-0001/itens"
+
+# resource: vale para os três sinais
+service.name:    checkout
+service.version: 1.4.2
+deployment.environment: prod</code></pre>
+        </figure>
+        <p class="obs-mini">Rota com id dentro é a etiqueta com o nome de cada gato outra vez.</p>
+      </div>
+    </div>
+
+    <div class="ponte">
+      <div class="ponte-gato"><span class="ponte-tag">🪪 No abrigo</span><p>O <strong>crachá</strong> de quem anota (nome, turno, ala) vale a noite inteira. A <strong>anotação</strong> (qual gato, qual tigela) muda a cada linha. Se uma assina "checkout" e outra "svc-checkout", o mapa mostra duas pessoas que são a mesma.</p></div>
+      <div class="ponte-real"><span class="ponte-tag">⚙ Na telemetria</span><p><strong>Resource</strong> é o crachá: <code>service.name</code>, <code>service.version</code>, <code>deployment.environment</code>.</p><p><strong>Atributo de span</strong> é a anotação: <code>http.route</code>, <code>http.response.status_code</code>, <code>pedido.id</code>.</p></div>
+    </div>
+
+    <div class="playground" id="pg-conv">
+      <span class="pg-kicker">🎮 Mexe aí</span>
+      <h3>http.route: com o id ou com o molde?</h3>
+      <p class="pg-sub">Manda pedidos e conta os valores de <code>http.route</code>. Depois classifica os atributos.</p>
+      <div class="pg-controls">
+        <span class="seg obs-seg-long" role="group" aria-label="Como preencher http.route">
+          <button type="button" aria-pressed="true" data-route="raw">errado: URL com o id</button>
+          <button type="button" aria-pressed="false" data-route="tpl">certo: /pedidos/{id}/itens</button>
+        </span>
+        <button type="button" class="btn" id="conv-one">🥣 +1 pedido</button>
+        <button type="button" class="btn ghost" id="conv-ten">+10 pedidos</button>
+        <button type="button" class="btn ghost" id="conv-reset">↺ zerar</button>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>pedidos</span><strong id="conv-n">0</strong></div>
+        <div class="readout" id="conv-route-box"><span>valores de http.route</span><strong id="conv-routes">0</strong></div>
+        <div class="readout"><span>valores de url.path</span><strong id="conv-paths">0</strong></div>
+      </div>
+      <div class="obs-conv-feed" id="conv-feed" aria-live="polite"></div>
+      <div class="pg-out" aria-live="polite" id="conv-out">Manda uns pedidos.</div>
+      <h4 class="obs-h4">Resource ou atributo de span?</h4>
+      <div class="obs-sort" id="conv-sort"></div>
+      <div class="readouts">
+        <div class="readout good"><span>acertos</span><strong id="conv-ok">0</strong></div>
+        <div class="readout"><span>respondidas</span><strong id="conv-done">0 / 8</strong></div>
+      </div>
+    </div>
+    <p class="obs-mini">Os nomes vêm das convenções semânticas do OpenTelemetry. Atributo do seu negócio, como <code>pedido.id</code>, leva prefixo do domínio. Nome errado não quebra nada, só mata a correlação automática.</p>
+
+    <!-- SLIDE 19 -->
+    <h3 class="sub-title mt-l">Automática pra cobrir, manual pra explicar <span class="tag ink">instrumentação</span></h3>
+    <div class="prose">
+      <p>A portaria do abrigo anota sozinha quem entrou: é a <strong>instrumentação automática</strong>. A anotação da cuidadora ("9h, remédio do Bento") é a <strong>instrumentação manual</strong>, o span com o sentido do negócio.</p>
+    </div>
+    <div class="two-col mt-m">
+      <div>
+        <h4 class="obs-h4" style="margin-top:0">Automática · Python, sem mexer no código</h4>
+        <figure class="code terminal">
+          <figcaption>terminal <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">pip install opentelemetry-distro[otlp]
+opentelemetry-bootstrap -a install
+
+OTEL_SERVICE_NAME=checkout \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318 \
+OTEL_PYTHON_LOG_CORRELATION=true \
+opentelemetry-instrument \
+  flask run --host=0.0.0.0</code></pre>
+        </figure>
+        <ul class="checks">
+          <li>HTTP, cliente HTTP, banco e fila já saem prontos</li>
+          <li><strong>LOG_CORRELATION</strong> põe o trace_id na linha de log</li>
+          <li>Tem equivalente em Java, Node e .NET</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="obs-h4" style="margin-top:0">Manual · o span que conta o negócio</h4>
+        <figure class="code">
+          <figcaption>pedido.go <span class="lang">go</span></figcaption>
+          <pre><code class="lang-go">ctx, span := tracer.Start(ctx, "finalizar_pedido",
+    trace.WithAttributes(
+        attribute.String("pedido.id", p.ID),
+        attribute.Int("pedido.itens", len(p.Itens)),
+    ))
+defer span.End()
+
+if err := s.estoque.Reservar(ctx, p); err != nil {
+    span.RecordError(err)
+    span.SetStatus(codes.Error, "reserva falhou")
+    return err
+}</code></pre>
+        </figure>
+        <ul class="checks">
+          <li>Passa o <strong>ctx</strong> adiante: é ele que leva o trace</li>
+          <li>Sem <strong>SetStatus</strong>, o span fica verde com o erro dentro</li>
+        </ul>
+      </div>
+    </div>
+    <p class="obs-mini"><code>defer span.End()</code> fecha o span (aberto, ele não aparece). <code>RecordError</code> anota a exceção; <code>SetStatus</code> marca o erro. Sem o <code>ctx</code> adiante, o rastro quebra em pedaços.</p>
+
+    <div class="ponte">
+      <div class="ponte-gato"><span class="ponte-tag">😿 No abrigo</span><p>A cuidadora anota no diário que o Bento passou mal, mas não vira a plaquinha da caminha pra 😿. Quem olha o quadro da parede vê todo mundo 😺.</p></div>
+      <div class="ponte-real"><span class="ponte-tag">⚙ No código</span><p><code>span.RecordError(err)</code> sem <code>span.SetStatus(codes.Error, …)</code>: a exceção está no span e a cascata aparece verde. Testa na <a href="#pg-cascata">cascata da Mel</a>.</p></div>
+    </div>
+
+    <p class="quote-line">A aplicação só conhece o SDK. Quem decide pra onde o dado vai é a central, o Collector.</p>
+  </div>
+</section>
+
+<!-- ======================= AGORA NA PRÁTICA ======================= -->
+<section class="chapter tinted" id="pratica">
+  <div class="container">
+    <span class="chapter-number">Agora na prática</span>
+    <h2>A loja inteira rodando num <span class="accent">docker compose</span>.</h2>
+    <p class="lead">A aplicação emite, a central despacha, Prometheus, Loki e Tempo guardam, o Grafana mostra. Cada demo responde uma pergunta da ronda.</p>
+
+    <div class="two-col">
+      <div>
+        <h3 class="sub-title">O que a demonstração mostra</h3>
+        <ol class="timeline">
+          <li><strong class="tl-title">A aplicação falando OTLP</strong><p>e o span chegando na central.</p></li>
+          <li><strong class="tl-title">Erro e p95 subindo no painel</strong><p>com falha injetada de propósito.</p></li>
+          <li><strong class="tl-title">A linha de log do erro</strong><p>filtrada por nível no Loki.</p></li>
+          <li><strong class="tl-title">Do log pro rastro</strong><p>o trace_id abre o trace no Tempo.</p></li>
+          <li><strong class="tl-title">E a volta</strong><p>do span de novo pro log.</p></li>
+        </ol>
+        <p class="obs-mini">No laboratório a loja se chama <code>checkout</code>, e o pedido de teste é o <code>ped-0001</code> com um <code>livro</code> no lugar da ração. A Mel releva.</p>
+      </div>
+      <div>
+        <figure class="code terminal">
+          <figcaption>terminal <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">$ docker compose up -d --build
+$ docker compose --profile carga up -d
+
+# Grafana  → http://localhost:3000
+# app      → http://localhost:8080
+
+$ ./demo.sh 1     # telemetria chegando
+$ ./demo.sh 2     # métrica e painel
+$ ./demo.sh 3     # log do erro
+$ ./demo.sh 4     # log → trace → log</code></pre>
+        </figure>
+        <div class="tbl-scroll mt-s">
+          <table class="tbl">
+            <thead><tr><th>Demo</th><th>Pergunta</th><th>Comando</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td>a telemetria sai e chega?</td><td class="mono obs-nowrap">./demo.sh 1</td></tr>
+              <tr><td><strong>2</strong></td><td>está quebrado? (métrica)</td><td class="mono obs-nowrap">./demo.sh 2</td></tr>
+              <tr><td><strong>3</strong></td><td>por que quebrou? (log)</td><td class="mono obs-nowrap">./demo.sh 3</td></tr>
+              <tr><td><strong>4</strong></td><td>onde, e em qual pedido? (trace)</td><td class="mono obs-nowrap">./demo.sh 4</td></tr>
+              <tr><td>—</td><td>desliga a falha injetada</td><td class="mono obs-nowrap">./demo.sh reset</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout gato">
+      <div class="callout-title"><span class="ico">🐈</span> Antes de apertar o play</div>
+      <p>Uma demo de cada vez, nunca o <code>demo.sh</code> inteiro. Testou com <code>/_debug/fail</code>? Volta pra <code>rate=0</code> ou <code>./demo.sh reset</code>, senão a demo 2 já abre vermelha. E liga o perfil <code>carga</code> uns minutos antes: gráfico sem história não conta nada.</p>
+    </div>
+
+    <h3 class="sub-title">As quatro demos, passo a passo</h3>
+    <div class="tabs" data-tabs>
+      <div class="tab-list" role="tablist" aria-label="Demonstrações">
+        <button role="tab" data-tab="d1" aria-selected="true">1 · telemetria chegando</button>
+        <button role="tab" data-tab="d2">2 · métrica e painel</button>
+        <button role="tab" data-tab="d3">3 · log do erro</button>
+        <button role="tab" data-tab="d4">4 · log → trace → log</button>
+      </div>
+
+      <div class="tab-panel" data-panel="d1" role="tabpanel">
+        <div class="callout ok">
+          <div class="callout-title"><span class="ico">🎯</span> O que prova</div>
+          <p>A aplicação não conhece banco nenhum: entrega pra central, e a central escolhe o destino.</p>
+        </div>
+        <figure class="code terminal">
+          <figcaption>demo 1 <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">curl -s localhost:8080/health          # a aplicação responde
+curl -s localhost:13133                # o Collector está vivo
+
+curl -s -X POST localhost:8080/finalizar \
+  -H 'content-type: application/json' -d '{"id":"ped-0001","itens":["livro"]}'
+
+docker compose logs --tail=120 otel-collector | grep -A8 finalizar_pedido
+
+curl -s localhost:8888/metrics \
+  | grep -E 'otelcol_receiver_accepted|otelcol_exporter_sent'</code></pre>
+        </figure>
+        <ul class="paws">
+          <li>Loja e central de pé, depois um pedido só. O log do Collector mostra o span <code>finalizar_pedido</code> chegando, já com os atributos de negócio.</li>
+          <li>No <code>config/otel-collector.yaml</code>: <strong>receivers</strong> (OTLP e arquivo de log), <strong>processors</strong> (memória, ambiente, lote), <strong>exporters</strong> (Tempo, Prometheus, Loki) e <strong>três pipelines</strong>. Trocar de ferramenta é mexer aqui, não na aplicação.</li>
+          <li>O último comando conta o que a central aceitou e mandou: observabilidade da observabilidade.</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel" data-panel="d2" role="tabpanel">
+        <div class="callout ok">
+          <div class="callout-title"><span class="ico">🎯</span> O que prova</div>
+          <p>Métrica responde "está quebrado?", em quatro passos no Explore do Grafana (datasource Prometheus). Erra um de propósito e corrige.</p>
+        </div>
+        <figure class="code">
+          <figcaption>Explore · Prometheus <span class="lang">promql</span></figcaption>
+          <pre><code class="lang-promql"># 1 · a métrica crua, como o Prometheus guarda
+http_server_request_duration_seconds_count{service_name="checkout"}
+
+# 2 · a taxa, que é o que interessa em um contador
+rate(http_server_request_duration_seconds_count{service_name="checkout"}[1m])
+
+# 3 · a taxa de erro
+  sum(rate(http_server_request_duration_seconds_count{service_name="checkout",
+        http_response_status_code=~"5.."}[1m]))
+/ sum(rate(http_server_request_duration_seconds_count{service_name="checkout"}[1m]))
+
+# 4 · o p95
+histogram_quantile(0.95,
+  sum by (le) (rate(http_server_request_duration_seconds_bucket[5m])))</code></pre>
+        </figure>
+        <figure class="code terminal">
+          <figcaption>terminal <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash"># injeta 30% de falha, para o painel reagir na tela
+curl -s -X POST 'localhost:8080/_debug/fail?rate=0.3'</code></pre>
+        </figure>
+        <ol class="timeline">
+          <li><strong class="tl-title">A métrica crua</strong><p>Só cresce, como o contador de sachês.</p></li>
+          <li><strong class="tl-title">rate</strong><p>Requisições por segundo: a velocidade.</p></li>
+          <li><strong class="tl-title">A taxa de erro</strong><p>5xx sobre o total, <code>sum</code> <strong>depois</strong> do <code>rate</code>. Com 30% de falha, sobe.</p></li>
+          <li><strong class="tl-title">O p95</strong><p><code>histogram_quantile</code> no histograma. Do lado da média, ele mostra o Garfield.</p></li>
+        </ol>
+        <p class="obs-mini">O gráfico atrasa uns segundos: o SDK exporta a cada 10 s e o <code>rate</code> precisa de janela. E o nome comprido é a convenção do OTel no Prometheus (<code>http.server.request.duration</code> em segundos vira <code>http_server_request_duration_seconds</code>).</p>
+      </div>
+
+      <div class="tab-panel" data-panel="d3" role="tabpanel">
+        <div class="callout ok">
+          <div class="callout-title"><span class="ico">🎯</span> O que prova</div>
+          <p>Log responde "por que quebrou?", apertando o filtro aos poucos. E log vira métrica.</p>
+        </div>
+        <figure class="code terminal">
+          <figcaption>terminal <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash"># a linha como a aplicação escreve: JSON, com trace_id dentro
+docker compose exec -T checkout tail -3 /var/log/app/checkout.log</code></pre>
+        </figure>
+        <figure class="code">
+          <figcaption>Explore · Loki <span class="lang">logql</span></figcaption>
+          <pre><code class="lang-logql"># no Explore do Grafana, datasource Loki, nesta ordem:
+{service_name="checkout"}
+{service_name="checkout"} |= "error"
+{service_name="checkout"} | json | level = "error"
+sum by (level) (rate({service_name="checkout"} | json [5m]))</code></pre>
+        </figure>
+        <ul class="paws">
+          <li>Primeiro tudo do <code>checkout</code>, depois a palavra "error" no meio da frase, depois o <strong>campo</strong> <code>level</code>: a caixa de papelão contra a ficha (<a href="#pg-logs">simulador do módulo 2</a>).</li>
+          <li>Com <code>rate</code> em volta, a última vira erros por segundo, tirados do log. Dá pra alertar nisso.</li>
+          <li>Copia o <code>trace_id</code> de uma linha de erro: ele abre a demo 4.</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel" data-panel="d4" role="tabpanel">
+        <div class="callout ok">
+          <div class="callout-title"><span class="ico">🎯</span> O que prova</div>
+          <p>Os três sinais contam a mesma história; com o mesmo número de coleira, pular entre eles leva segundos.</p>
+        </div>
+        <figure class="code terminal">
+          <figcaption>terminal <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash"># o trace_id do último erro (lido pelo contêiner da aplicação, que tem shell)
+TRACE=$(docker compose exec -T checkout sh -c \
+  'grep -E "\"level\": ?\"error\"" /var/log/app/checkout.log | tail -1' \
+  | sed -E 's/.*"trace_id": ?"([a-f0-9]+)".*/\1/')
+echo "$TRACE"</code></pre>
+        </figure>
+        <p class="obs-mini">No Explore (datasource Tempo), cola o trace_id na busca por ID. Sem id, busca por sintoma em TraceQL:</p>
+        <figure class="code">
+          <figcaption>Explore · Tempo · aba TraceQL <span class="lang">traceql</span></figcaption>
+          <pre><code class="lang-traceql">{ resource.service.name = "checkout" &amp;&amp; status = error }
+{ name = "finalizar_pedido" &amp;&amp; duration &gt; 300ms }
+{ span.pedido.id = "ped-0001" }</code></pre>
+        </figure>
+        <div class="callout cuidado">
+          <div class="callout-title"><span class="ico">⚠️</span> A busca por duração voltou vazia?</div>
+          <p>Pelo README do repositório, no lab o <code>finalizar_pedido</code> quase nunca passa de 290 ms. Troca <code>300ms</code> por <code>200ms</code>: o 300 é bom em produção e ruim de demonstrar.</p>
+        </div>
+        <ol class="timeline">
+          <li><strong class="tl-title">Abre a cascata do trace_id</strong><p>Cada barra é um span.</p></li>
+          <li><strong class="tl-title">Acha o salto caro</strong><p>No pedido aprovado, <code>cobrar_pagamento</code> é o mais longo.</p></li>
+          <li><strong class="tl-title">Abre os atributos</strong><p><code>pedido.id</code> é o que resolve ticket de cliente.</p></li>
+          <li><strong class="tl-title">Botão de logs do span</strong><p>Volta pro Loki naquela requisição.</p></li>
+          <li><strong class="tl-title">Aba Service Graph</strong><p>Quem mia pra quem, tirado dos spans.</p></li>
+        </ol>
+        <div class="callout gato">
+          <div class="callout-title"><span class="ico">🐈</span> O detalhe que rende</div>
+          <p>No pedido que <strong>falhou</strong>, <code>cobrar_pagamento</code> nem existe: o rastro para depois do estoque, e <code>finalizar_pedido</code> mostra erro com "pagamento recusado". O link log → trace é um campo derivado em <code>config/grafana/datasources.yaml</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout cuidado">
+      <div class="callout-title"><span class="ico">⚠️</span> O demo.sh tropeça nas demos 3 e 4</div>
+      <p>O script busca o <code>trace_id</code> com <code>docker compose exec otel-collector sh -c …</code>, só que a imagem do Collector não tem shell (<code>exec: "sh": executable file not found</code>) e a variável volta vazia. Lê pelo contêiner <code>checkout</code>, como acima. E o grep espera <code>"level": "error"</code> com espaço num JSON compacto: usa <code>grep -E '"level": ?"error"'</code>.</p>
+    </div>
+    <p class="obs-mini">Travou a aplicação? <code>docker compose restart checkout</code>. Sem Grafana, a demo 2 roda na API do Prometheus. Loki vazio? Olha a janela de tempo. No fim, <code>./demo.sh reset</code>.</p>
+  </div>
+</section>
+
+<!-- ======================= LABORATÓRIO ======================= -->
+<section class="chapter" id="lab">
+  <div class="container">
+    <span class="chapter-number">🧪 Laboratório</span>
+    <h2>Sobe a loja <span class="accent">no seu notebook</span>.</h2>
+    <p class="lead">O ambiente das demos, no seu notebook. O código está no repositório; aqui fica como subir, conferir e consertar.</p>
+
+    <div class="card dark obs-repo">
+      <span class="obs-repo-ico" aria-hidden="true">🐙</span>
+      <div>
+        <span class="meta">Repositório público do laboratório</span>
+        <p><a href="https://github.com/brianmonteiro54/observabilidade-na-pratica" target="_blank" rel="noopener">github.com/brianmonteiro54/observabilidade-na-pratica</a></p>
+        <p><code>docker-compose.yml</code>, <code>app/</code>, <code>config/</code>, <code>dashboards/</code>, <code>demo.sh</code>, <code>cheatsheet.md</code> e a mesma stack em Kubernetes (Helm e OpenTelemetry Operator) em <code>k8s/</code>. O guia chama a pasta de <code>lab/</code>; no repositório, fica tudo na raiz.</p>
+      </div>
+    </div>
+
+    <div class="two-col mt-l">
+      <div>
+        <h3 class="sub-title" style="margin-top:0">Antes de subir</h3>
+        <ul class="checks">
+          <li>Docker e Compose instalados, sobrando <strong>4 GB de RAM</strong> e uns <strong>3 GB de disco</strong>.</li>
+          <li>Portas livres: <strong>3000, 3100, 3200, 4317, 4318, 8080, 8888, 9090 e 13133</strong>.</li>
+          <li>Contêiner sem root precisa ler a config: <code>chmod -R a+rX lab</code>, trocando <code>lab</code> pela pasta do clone.</li>
+          <li>Começa com <code>docker compose down -v</code>: o volume de log sobrevive e o Collector relê o arquivo, e a demo 4 pode pescar um <code>trace_id</code> velho.</li>
+          <li>A primeira subida baixa imagens: dá tempo de um cochilo.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="sub-title" style="margin-top:0">Subir</h3>
+        <figure class="code terminal">
+          <figcaption>dentro da pasta do repositório <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">docker compose down -v                   # começa limpo
+docker compose up -d --build
+docker compose --profile carga up -d     # tráfego contínuo
+docker compose ps                        # seis serviços em Up</code></pre>
+        </figure>
+        <p class="obs-mini">Grafana em <code>http://localhost:3000</code>, aplicação em <code>http://localhost:8080</code>. O dashboard <code>http://localhost:3000/d/obs-na-pratica</code> tem nove painéis: negócio por minuto, erro em 5 min, p95, um por letra de RED, pedidos por resultado, saúde da coleta e logs de erro.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-title">Os seis componentes estão de pé?</h3>
+    <div class="tbl-scroll">
+      <table class="tbl obs-stack">
+        <thead><tr><th>Alvo</th><th>Comando</th><th>Esperado</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Aplicação</strong></td><td data-k="comando" class="mono obs-nowrap">curl -s localhost:8080/health</td><td data-k="esperado" class="mono">{"service":"checkout","status":"ok"}</td></tr>
+          <tr><td><strong>Collector</strong></td><td data-k="comando" class="mono obs-nowrap">curl -s localhost:13133</td><td data-k="esperado" class="mono">{"status":"Server available",...}</td></tr>
+          <tr><td><strong>Prometheus</strong></td><td data-k="comando" class="mono obs-nowrap">curl -s localhost:9090/-/ready</td><td data-k="esperado" class="mono">Prometheus Server is Ready.</td></tr>
+          <tr><td><strong>Loki</strong></td><td data-k="comando" class="mono obs-nowrap">curl -s localhost:3100/ready</td><td data-k="esperado" class="mono">ready</td></tr>
+          <tr><td><strong>Tempo</strong></td><td data-k="comando" class="mono obs-nowrap">curl -s localhost:3200/ready</td><td data-k="esperado" class="mono">ready</td></tr>
+          <tr><td><strong>Grafana</strong></td><td data-k="comando" class="mono obs-nowrap">curl -s localhost:3000/api/health</td><td data-k="esperado" class="mono">{"database": "ok", "version": "13.3.1"}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="obs-legend">O <code>/ready</code> do Loki pode teimar em <code>Ingester not ready: waiting for 15s after being ready</code> por horas; vale o teste da aba "log".</p>
+
+    <h3 class="sub-title">Um teste por sinal, no caminho do dado</h3>
+    <div class="tabs" data-tabs>
+      <div class="tab-list" role="tablist" aria-label="Testes do laboratório">
+        <button role="tab" data-tab="t-met" aria-selected="true">⚖️ métrica</button>
+        <button role="tab" data-tab="t-log">📓 log</button>
+        <button role="tab" data-tab="t-trace">🐾 trace</button>
+        <button role="tab" data-tab="t-corr">🏷️ correlação</button>
+        <button role="tab" data-tab="t-err">💥 caminho de erro</button>
+        <button role="tab" data-tab="t-graf">📊 Grafana</button>
+        <button role="tab" data-tab="t-all">✅ tudo de uma vez</button>
+      </div>
+      <div class="tab-panel" data-panel="t-met" role="tabpanel">
+        <figure class="code terminal">
+          <figcaption>a métrica chegou no Prometheus <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">curl -s localhost:9090/api/v1/label/__name__/values \
+  | tr ',' '\n' | tr -d '"[]' | grep -E 'http_server|pedidos|traces_'
+
+curl -sG localhost:9090/api/v1/query \
+  --data-urlencode 'query=sum by (resultado) (pedidos_finalizados_total)'</code></pre>
+        </figure>
+        <p class="obs-mini">Esperado: o trio do histograma (<code>http_server_request_duration_seconds_bucket</code>, <code>_count</code>, <code>_sum</code>), o contador <code>pedidos_finalizados_total</code> e o que o Tempo gera: <code>traces_spanmetrics_*</code> e <code>traces_service_graph_*</code>.</p>
+      </div>
+      <div class="tab-panel" data-panel="t-log" role="tabpanel">
+        <figure class="code terminal">
+          <figcaption>o log chegou no Loki <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">curl -s localhost:3100/loki/api/v1/labels
+# esperado: {"status":"success","data":["deployment_environment","service_name"]}
+
+curl -sG localhost:3100/loki/api/v1/query_range \
+  --data-urlencode 'query={service_name="checkout"}' \
+  --data-urlencode 'since=10m' --data-urlencode 'limit=3'</code></pre>
+        </figure>
+        <p class="obs-mini">O Loki olha a última hora. Sem tráfego nela vem <code>"result":[]</code>, e não é defeito: gera carga e repete com <code>since=10m</code>.</p>
+      </div>
+      <div class="tab-panel" data-panel="t-trace" role="tabpanel">
+        <figure class="code terminal">
+          <figcaption>o trace chegou no Tempo <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">curl -sG localhost:3200/api/search \
+  --data-urlencode 'q={resource.service.name="checkout"}' --data-urlencode 'limit=3'</code></pre>
+        </figure>
+        <p class="obs-mini">Esperado: <code>rootServiceName: checkout</code> e <code>rootTraceName: POST /finalizar</code>. Pedido aprovado tem quatro spans: <code>POST /finalizar</code> (automático), <code>finalizar_pedido</code>, <code>reservar_estoque</code> e <code>cobrar_pagamento</code>.</p>
+      </div>
+      <div class="tab-panel" data-panel="t-corr" role="tabpanel">
+        <figure class="code terminal">
+          <figcaption>a correlação, o coração da aula <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">TRACE=$(docker compose exec -T checkout tail -1 /var/log/app/checkout.log \
+  | sed -E 's/.*"trace_id": ?"([a-f0-9]+)".*/\1/')
+echo "$TRACE"
+curl -s -o /dev/null -w 'tempo http %{http_code}\n' "localhost:3200/api/traces/$TRACE"
+# esperado: tempo http 200</code></pre>
+        </figure>
+        <p class="obs-mini">Deu <code>tempo http 200</code>? O número de coleira do log existe no Tempo. Lê pelo <code>checkout</code>: o Collector não tem shell.</p>
+      </div>
+      <div class="tab-panel" data-panel="t-err" role="tabpanel">
+        <figure class="code terminal">
+          <figcaption>o caminho de erro, roteiro da demo 2 <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">curl -s -X POST 'localhost:8080/_debug/fail?rate=0.5'
+for i in $(seq 1 30); do
+  curl -s -o /dev/null -X POST localhost:8080/finalizar \
+    -H 'content-type: application/json' -d "{\"id\":\"ped-err-$i\",\"itens\":[\"x\"]}"
+done
+sleep 15
+# confira a taxa de erro e o p95 no Grafana, e depois DESLIGUE a falha:
+curl -s -X POST 'localhost:8080/_debug/fail?rate=0'</code></pre>
+        </figure>
+        <p class="obs-mini">Injetando metade de falha (<code>rate=0.5</code>), o guia viu 0,45 de erro e p95 de 0,35 s; vale a ordem de grandeza. Fecha sempre com <code>rate=0</code>.</p>
+      </div>
+      <div class="tab-panel" data-panel="t-graf" role="tabpanel">
+        <figure class="code terminal">
+          <figcaption>Grafana provisionado <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">curl -s localhost:3000/api/datasources | grep -o '"name":"[^"]*"'
+# esperado: Loki, Prometheus e Tempo
+
+curl -s 'localhost:3000/api/search?type=dash-db'
+# esperado: "Observabilidade na Pratica · checkout", pasta Aula, uid obs-na-pratica</code></pre>
+        </figure>
+      </div>
+      <div class="tab-panel" data-panel="t-all" role="tabpanel">
+        <p class="obs-mini" style="margin-top:0">Salva como <code>verifica.sh</code>, <code>chmod +x</code>, e roda com a stack de pé.</p>
+        <figure class="code tall" data-path="verifica.sh">
+          <figcaption>verifica.sh <span class="lang">bash</span></figcaption>
+          <pre><code class="lang-bash">#!/usr/bin/env bash
+set -u
+ok(){ printf '  ok    %s\n' "$1"; }
+no(){ printf '  FALHA %s\n' "$1"; }
+chk(){ if eval "$2" &gt;/dev/null 2&gt;&amp;1; then ok "$1"; else no "$1"; fi; }
+
+echo "1 · saude dos componentes"
+chk "aplicacao  :8080"  'curl -sf localhost:8080/health'
+chk "collector  :13133" 'curl -sf localhost:13133'
+chk "prometheus :9090"  'curl -sf localhost:9090/-/ready'
+chk "loki       :3100"  'curl -sf -G localhost:3100/loki/api/v1/labels'
+chk "tempo      :3200"  'curl -sf localhost:3200/ready'
+chk "grafana    :3000"  'curl -sf localhost:3000/api/health'
+
+echo "2 · gerando 10 pedidos"
+for i in $(seq 1 10); do
+  curl -s -o /dev/null -X POST localhost:8080/finalizar \
+    -H 'content-type: application/json' -d "{\"id\":\"ped-smoke-$i\",\"itens\":[\"a\"]}"
+done
+sleep 12
+
+echo "3 · os tres sinais e a correlacao"
+curl -sG localhost:9090/api/v1/query \
+  --data-urlencode 'query=sum(pedidos_finalizados_total)' \
+  | grep -q '"value"' &amp;&amp; ok "metrica no Prometheus" || no "metrica no Prometheus"
+
+curl -sG localhost:3100/loki/api/v1/query_range \
+  --data-urlencode 'query={service_name="checkout"}' \
+  --data-urlencode 'since=10m' --data-urlencode 'limit=1' \
+  | grep -q '"values"' &amp;&amp; ok "log no Loki" || no "log no Loki"
+
+TRACE=$(docker compose exec -T checkout tail -1 /var/log/app/checkout.log \
+  | sed -E 's/.*"trace_id": ?"([a-f0-9]+)".*/\1/')
+curl -sf -o /dev/null "localhost:3200/api/traces/$TRACE" \
+  &amp;&amp; ok "trace $TRACE no Tempo" || no "trace nao encontrado no Tempo"</code></pre>
+        </figure>
+      </div>
+    </div>
+
+    <h3 class="sub-title">Quando algo não aparece</h3>
+    <div class="tbl-scroll">
+      <table class="tbl obs-stack">
+        <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+        <tbody>
+          <tr><td>Loki devolve <code>result: []</code></td><td data-k="causa provável">última hora sem tráfego</td><td data-k="o que fazer">gerar carga, repetir com <code>since=10m</code></td></tr>
+          <tr><td><code>exec: "sh": not found</code> no Collector</td><td data-k="causa provável">a imagem não tem shell</td><td data-k="o que fazer">ler o arquivo pelo contêiner <code>checkout</code></td></tr>
+          <tr><td>Nenhuma métrica no Prometheus</td><td data-k="causa provável">algum elo caiu: aplicação → Collector → remote write</td><td data-k="o que fazer"><code>curl -s localhost:13133</code>, <code>docker compose logs otel-collector | tail -30</code> e <code>curl -s localhost:8888/metrics | grep send_failed</code></td></tr>
+          <tr><td><code>out of order sample</code> no Collector</td><td data-k="causa provável">a mesma série escrita duas vezes, quase sempre após reiniciar</td><td data-k="o que fazer">ver se <code>otelcol_exporter_send_failed_metric_points</code> para de crescer; 30 falhas em 14.544 pontos enviados é ruído</td></tr>
+          <tr><td>Nome de métrica diferente do slide</td><td data-k="causa provável">SDK na convenção antiga</td><td data-k="o que fazer"><code>{__name__=~"http.*"}</code> no Explore; manter <code>OTEL_SEMCONV_STABILITY_OPT_IN=http</code></td></tr>
+          <tr><td><code>permission denied</code> ao subir</td><td data-k="causa provável">config em modo 600, contêiner sem root</td><td data-k="o que fazer"><code>chmod -R a+rX lab</code> (a pasta do clone)</td></tr>
+          <tr><td>Sem link do log pro trace</td><td data-k="causa provável">campo derivado, ou log sem trace_id</td><td data-k="o que fazer"><code>derivedFields</code> em <code>config/grafana/datasources.yaml</code></td></tr>
+          <tr><td>Mapa de serviços vazio</td><td data-k="causa provável">o Tempo precisa de tráfego pra gerar métricas</td><td data-k="o que fazer">ligar o perfil <code>carga</code> e esperar</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">Desligar</h3>
+    <figure class="code terminal">
+      <figcaption>terminal <span class="lang">bash</span></figcaption>
+      <pre><code class="lang-bash">docker compose stop carga     # só o gerador de carga
+docker compose down            # derruba a stack, mantém os dados
+docker compose down -v         # derruba e apaga volumes</code></pre>
+    </figure>
+
+    <h3 class="sub-title">Consultas prontas pra explorar</h3>
+    <p class="obs-mini">Rodam na stack do lab; tem mais no <code>cheatsheet.md</code>.</p>
+    <div class="tabs" data-tabs>
+      <div class="tab-list" role="tablist" aria-label="Linguagens de consulta">
+        <button role="tab" data-tab="q-prom" aria-selected="true">PromQL · métricas</button>
+        <button role="tab" data-tab="q-loki">LogQL · logs</button>
+        <button role="tab" data-tab="q-tempo">TraceQL · traces</button>
+      </div>
+      <div class="tab-panel" data-panel="q-prom" role="tabpanel">
+        <figure class="code">
+          <figcaption>Prometheus <span class="lang">promql</span></figcaption>
+          <pre><code class="lang-promql"># tráfego por rota
+sum by (http_route) (rate(http_server_request_duration_seconds_count[5m]))
+
+# taxa de erro
+  sum(rate(http_server_request_duration_seconds_count{
+        http_response_status_code=~"5.."}[1m]))
+/ sum(rate(http_server_request_duration_seconds_count[1m]))
+
+# p95 · o label le precisa sobreviver ao by
+histogram_quantile(0.95,
+  sum by (le) (rate(http_server_request_duration_seconds_bucket[5m])))
+
+# métrica de negócio · pedidos aprovados por minuto
+sum(rate(pedidos_finalizados_total{resultado="ok"}[5m])) * 60
+
+# diagnóstico de cardinalidade · as 10 métricas com mais séries
+topk(10, count by (__name__)({__name__=~".+"}))
+
+# saúde da coleta
+sum by (exporter) (rate(otelcol_exporter_send_failed_spans_total[5m]))</code></pre>
+        </figure>
+        <div class="callout cuidado">
+          <div class="callout-title"><span class="ico">⚠️</span> Os quatro tropeços de PromQL</div>
+          <ul>
+            <li><code>sum</code> antes de <code>rate</code> (errado e convincente);</li>
+            <li>janela menor que 4× o intervalo de coleta;</li>
+            <li><code>histogram_quantile</code> sem <code>le</code> no <code>by</code> (volta vazio);</li>
+            <li>esquecer <code>container!=""</code> em métrica de contêiner.</li>
+          </ul>
+          <p>Saúde da coleta vazia? Pelo README do repositório, o Collector do lab expõe os contadores <strong>sem o sufixo <code>_total</code></strong>: usa <code>sum by (exporter) (rate({__name__=~"otelcol_exporter_send_failed_.*"}[5m]))</code>. A série só nasce na primeira falha, por isso o painel pode mostrar <em>No data</em>.</p>
+        </div>
+      </div>
+      <div class="tab-panel" data-panel="q-loki" role="tabpanel">
+        <figure class="code">
+          <figcaption>Loki <span class="lang">logql</span></figcaption>
+          <pre><code class="lang-logql">{service_name="checkout"} |= "error" != "healthcheck"
+{service_name="checkout"} | json | level = "error"
+{service_name="checkout"} | json | trace_id = "4bf92f3577b34da6a3ce929d0e0e4736"
+{service_name="checkout"} | json | pedido_id = "ped-0001"
+
+# log virando métrica
+sum by (level) (rate({service_name="checkout"} | json | __error__ = "" [5m]))</code></pre>
+        </figure>
+      </div>
+      <div class="tab-panel" data-panel="q-tempo" role="tabpanel">
+        <figure class="code">
+          <figcaption>Tempo <span class="lang">traceql</span></figcaption>
+          <pre><code class="lang-traceql">{ resource.service.name = "checkout" }
+{ resource.service.name = "checkout" &amp;&amp; status = error }
+{ name = "finalizar_pedido" &amp;&amp; duration &gt; 300ms }
+{ span.pedido.id = "ped-0001" }</code></pre>
+        </figure>
+        <p class="obs-mini"><code>resource.</code> pergunta quem emitiu; <code>span.</code>, a operação, e atributo de negócio vira filtro. No lab, troca <code>300ms</code> por <code>200ms</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= VOCABULÁRIO ======================= -->
+<section class="chapter tinted" id="vocabulario">
+  <div class="container">
+    <span class="chapter-number">📖 Vocabulário</span>
+    <h2>O glossário <span class="accent">felino</span>.</h2>
+    <p class="lead">A definição de verdade e, embaixo, a tradução em gatês. Filtra aí.</p>
+    <input type="text" class="glossario-filter" data-filter="#vocabulario .termo" placeholder="filtrar termos…" aria-label="Filtrar termos">
+    <dl class="glossario">
+      <div class="termo"><dt>Telemetria</dt><dd>O que o programa conta de si enquanto roda. <span class="gates">o que a loja conta de si</span></dd></div>
+      <div class="termo"><dt>Monitoramento</dt><dd>Confere estados conhecidos; diz o quê. <span class="gates">o alarme de fumaça</span></dd></div>
+      <div class="termo"><dt>Observabilidade</dt><dd>Pergunta nova sem deploy; diz por quê e onde. <span class="gates">o detetive</span></dd></div>
+      <div class="termo"><dt>Métrica</dt><dd>Número agregado no tempo, sem o caso individual. <span class="gates">a balança e o termômetro</span></dd></div>
+      <div class="termo"><dt>Counter</dt><dd>Métrica que só aumenta; lida com rate(). <span class="gates">sachês que já saíram</span></dd></div>
+      <div class="termo"><dt>Gauge</dt><dd>Sobe e desce: fila, memória, réplicas. <span class="gates">a ração na tigela agora</span></dd></div>
+      <div class="termo"><dt>Histogram</dt><dd>Medidas em faixas, de onde sai o percentil. <span class="gates">quantos jantaram em cada faixa</span></dd></div>
+      <div class="termo"><dt>Summary</dt><dd>Percentil por réplica, que não soma. Evite. <span class="gates">cada cuidadora com sua conta</span></dd></div>
+      <div class="termo"><dt>rate()</dt><dd>Taxa por segundo de um contador, numa janela. <span class="gates">sachês por minuto</span></dd></div>
+      <div class="termo"><dt>Série temporal</dt><dd>Cada combinação de métrica com labels. <span class="gates">uma linha no painel</span></dd></div>
+      <div class="termo"><dt>Cardinalidade</dt><dd>Quantos valores distintos um campo tem. <span class="gates">o nome de cada gato como etiqueta</span></dd></div>
+      <div class="termo"><dt>Percentil (p95, p99)</dt><dd>p95 de 200 ms: 95 de cada 100 em até 200 ms. <span class="gates">onde o Garfield aparece</span></dd></div>
+      <div class="termo"><dt>Log estruturado</dt><dd>Linha em campos (JSON), que filtra e agrega. <span class="gates">a ficha, não a caixa</span></dd></div>
+      <div class="termo"><dt>Trace</dt><dd>Por onde a requisição passou, serviço a serviço. <span class="gates">o rastro de patinhas</span></dd></div>
+      <div class="termo"><dt>Span</dt><dd>Uma operação: início, fim, pai, atributos. <span class="gates">cada cômodo do rastro</span></dd></div>
+      <div class="termo"><dt>trace_id</dt><dd>Identifica a requisição e liga os três sinais. <span class="gates">o número da coleira</span></dd></div>
+      <div class="termo"><dt>Status do span</dt><dd>Marca erro; sem ele, a falha parece sucesso. <span class="gates">a plaquinha 😺 ou 😿</span></dd></div>
+      <div class="termo"><dt>Resource</dt><dd>Quem emite: service.name, service.version, ambiente. <span class="gates">o crachá da cuidadora</span></dd></div>
+      <div class="termo"><dt>Atributo de span</dt><dd>A operação: método, rota, status, negócio. <span class="gates">a anotação da parada</span></dd></div>
+      <div class="termo"><dt>Convenção semântica</dt><dd>Nomes de atributo padronizados pelo OpenTelemetry. <span class="gates">o mesmo nome pra mesma coisa</span></dd></div>
+      <div class="termo"><dt>OpenTelemetry (OTel)</dt><dd>Padrão aberto da CNCF pra gerar, coletar e transportar. <span class="gates">a coleira universal com chip</span></dd></div>
+      <div class="termo"><dt>OTLP</dt><dd>O protocolo do OTel: gRPC na 4317, HTTP na 4318. <span class="gates">o sinal do chip</span></dd></div>
+      <div class="termo"><dt>SDK</dt><dd>Na aplicação: amostra, agrupa e exporta. <span class="gates">o chip na coleira</span></dd></div>
+      <div class="termo"><dt>Collector</dt><dd>Processo à parte que recebe, processa e roteia. <span class="gates">a central do abrigo</span></dd></div>
+      <div class="termo"><dt>Instrumentação automática</dt><dd>Telemetria sem mexer no código. <span class="gates">a portaria que anota sozinha</span></dd></div>
+      <div class="termo"><dt>Instrumentação manual</dt><dd>Spans que você escreve, com o negócio. <span class="gates">a anotação da cuidadora</span></dd></div>
+      <div class="termo"><dt>Amostragem</dt><dd>Guardar só parte dos traces. <span class="gates">um rastro a cada quatro</span></dd></div>
+      <div class="termo"><dt>Golden Signals</dt><dd>Latência, tráfego, erros e saturação. <span class="gates">os gráficos da parede</span></dd></div>
+      <div class="termo"><dt>RED · USE</dt><dd>RED por serviço; USE por recurso. <span class="gates">o tutor e o zelador</span></dd></div>
+      <div class="termo"><dt>Métrica de negócio</dt><dd>Conta o que o serviço existe pra fazer. <span class="gates">quantas tigelas encheram</span></dd></div>
+      <div class="termo"><dt>SLO · error budget</dt><dd>A meta em número e a sobra pra falhar. <span class="gates">a promessa e a reserva</span></dd></div>
+      <div class="termo"><dt>PromQL · LogQL · TraceQL</dt><dd>As consultas de cada banco. <span class="gates">como perguntar a cada arquivo</span></dd></div>
+      <div class="termo"><dt>Prometheus · Loki · Tempo</dt><dd>Os bancos de métricas, logs e traces. <span class="gates">balanças, diários e rastros</span></dd></div>
+      <div class="termo"><dt>Grafana</dt><dd>Consulta e desenha os três sinais. <span class="gates">o painel na parede</span></dd></div>
+      <div class="termo"><dt>Mapa de serviços</dt><dd>Quem chama quem, tirado dos traces. <span class="gates">quem mia pra quem</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section class="chapter" id="quiz">
+  <div class="container">
+    <span class="chapter-number">🎯 Teste rápido</span>
+    <h2>Será que <span class="accent">ficou</span>?</h2>
+    <p class="lead">Dez situações na Bigode Petshop, com o porquê de cada resposta.</p>
+    <div class="quiz" data-quiz>
+      <div class="quiz-q" data-answer="b">
+        <p class="quiz-text">23h40: carrinho vazio com status 200, e a infra inteira no verde. Que gráfico teria acordado a cuidadora de ronda?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">CPU por réplica</button>
+          <button type="button" data-opt="b">Pedidos finalizados por minuto</button>
+          <button type="button" data-opt="c">Número de réplicas</button>
+          <button type="button" data-opt="d">Disco dos contêineres</button>
+        </div>
+        <p class="quiz-why">Erro implícito só aparece na métrica de negócio. A CPU subiu, mas o autoscaling leu como demanda.</p>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <p class="quiz-text">Chegou ferramenta de observabilidade e o time quer desligar os alertas de disco e de "site no ar". E aí?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Boa, uma substitui a outra</button>
+          <button type="button" data-opt="b">Melhor ficar só com os alertas</button>
+          <button type="button" data-opt="c">Os dois: o alarme avisa, o detetive explica</button>
+        </div>
+        <p class="quiz-why">Sem alarme de fumaça, ninguém começa a investigar.</p>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <p class="quiz-text">Cem pedidos de 10 ms e o do Garfield, de 10 s. O relatório diz "média de 109 ms, tudo ótimo". Qual o problema?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Ninguém esperou 109 ms; latência se olha no percentil</button>
+          <button type="button" data-opt="b">Nenhum, 109 ms é bom</button>
+          <button type="button" data-opt="c">A conta dá 10 ms</button>
+        </div>
+        <p class="quiz-why">O Garfield puxa a média pra 109 ms, mas cem tutores esperaram 10 ms e a dele, 10 s.</p>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <p class="quiz-text">Um dev quer pôr o <code>user_id</code> de cada tutor como label de <code>http_requests_total</code>. Responde o quê?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Ótimo, dá pra filtrar por tutor</button>
+          <button type="button" data-opt="b">Só em produção</button>
+          <button type="button" data-opt="c">Não: explode a cardinalidade; o id vai pro span e pro log</button>
+        </div>
+        <p class="quiz-why">Dez mil tutores viram dez mil séries por métrica.</p>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <p class="quiz-text">Ticket: "o ped-0001, a ração da Mel, falhou". Onde está o porquê?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Na taxa de erro do Prometheus</button>
+          <button type="button" data-opt="b">No Loki, filtrando pelo trace_id</button>
+          <button type="button" data-opt="c">No mapa de serviços</button>
+        </div>
+        <p class="quiz-why">"Por que quebrou" é log: a linha daquele trace_id traz a exceção e o contexto.</p>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <p class="quiz-text">Na cascata da Mel, o banco leva 9 ms e o pagamento 140 dos 182. O time quer um índice no banco. O que esperar?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">No máximo 9 ms a menos</button>
+          <button type="button" data-opt="b">O p95 pela metade</button>
+          <button type="button" data-opt="c">Nada, banco não aparece em trace</button>
+        </div>
+        <p class="quiz-why">Pagamentos come 77% do tempo: é ali que se mira.</p>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <p class="quiz-text">3h da manhã, erro do checkout em 0%. Dá pra voltar a dormir?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Sim, 0% é o ideal</button>
+          <button type="button" data-opt="b">Só depois de olhar o tráfego</button>
+          <button type="button" data-opt="c">Só se a CPU estiver baixa</button>
+        </div>
+        <p class="quiz-why">0% de erro sem pedido nenhum quer dizer que ninguém comprou.</p>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <p class="quiz-text">O Collector está de pé, mas nenhum span da loja aparece. O que faltou?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Instrumentar a aplicação com o SDK</button>
+          <button type="button" data-opt="b">Reiniciar o Collector</button>
+          <button type="button" data-opt="c">Instalar o Grafana</button>
+        </div>
+        <p class="quiz-why">A central só recebe e despacha; quem gera o dado é o SDK, dentro da aplicação.</p>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <p class="quiz-text">O código chama <code>RecordError</code> e esquece <code>SetStatus</code>. Como o span aparece?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a">Vermelho</button>
+          <button type="button" data-opt="b">Verde, com o erro escondido dentro</button>
+          <button type="button" data-opt="c">Não aparece</button>
+        </div>
+        <p class="quiz-why">Sem <code>SetStatus</code>, a plaquinha fica 😺. Span que some é o que esqueceu o <code>span.End()</code>.</p>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <p class="quiz-text">Tudo no mapa de serviços aparece como <code>unknown_service</code>. Qual variável faltou?</p>
+        <div class="quiz-opts">
+          <button type="button" data-opt="a"><code>OTEL_TRACES_SAMPLER</code></button>
+          <button type="button" data-opt="b"><code>OTEL_EXPORTER_OTLP_PROTOCOL</code></button>
+          <button type="button" data-opt="c"><code>OTEL_RESOURCE_ATTRIBUTES</code></button>
+          <button type="button" data-opt="d"><code>OTEL_SERVICE_NAME</code></button>
+        </div>
+        <p class="quiz-why">Sem nome no crachá, o serviço chega na central como desconhecido.</p>
+      </div>
+      <div class="quiz-score" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= COLA ======================= -->
+<section class="cheatsheet" id="cola">
+  <div class="container">
+    <span class="chapter-number">TL;DR · Cola final</span>
+    <h2>A cola da loja.</h2>
+    <p class="lead">Salva, imprime, tira print.</p>
+    <div class="cheat-grid">
+      <div class="cheat-card">
+        <div class="name">🚨 Alarme × detetive</div>
+        <div class="micro">monitoramento × observabilidade</div>
+        <div class="q">"Tocou. E por quê, e onde?"</div>
+        <div class="what">Um confere o conhecido, o outro aceita pergunta nova. Precisa dos dois.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🔦 As perguntas da ronda</div>
+        <div class="micro">métrica → trace → log → métrica</div>
+        <div class="q">"Quebrou? Onde? Por quê? Voltou?"</div>
+        <div class="what">Cada pergunta tem um sinal dono.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🥣 Sachê, tigela, faixa</div>
+        <div class="micro">counter · gauge · histogram</div>
+        <div class="q">"Quanto, e com que velocidade?"</div>
+        <div class="what">Counter com <code>rate()</code>, latência em histogram, summary evitado.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🐈 A média esconde o Garfield</div>
+        <div class="micro">p95 · p99</div>
+        <div class="q">"Quanto esperou quem mais esperou?"</div>
+        <div class="what">100 × 10 ms + 1 × 10 s = 109 ms de média, que ninguém viveu.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🏷️ Nome de gato não é label</div>
+        <div class="micro">séries = produto dos valores</div>
+        <div class="q">"Quantas séries isso cria?"</div>
+        <div class="what">10 × 5 × 3 = 150, sossegado. Ids vão pro span e pro log.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🗂️ Ficha, não caixa</div>
+        <div class="micro">JSON + trace_id</div>
+        <div class="q">"Por que esse pedido falhou?"</div>
+        <div class="what">Campo filtra e agrega; trace_id liga ao rastro. Dado pessoal, nunca.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🐾 Siga as patinhas</div>
+        <div class="micro">trace · span · status</div>
+        <div class="q">"Onde o tempo foi?"</div>
+        <div class="what">182 ms, 140 em pagamentos (77%). Sem <code>SetStatus</code>, plaquinha 😺 com erro.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">📊 Quatro gráficos na parede</div>
+        <div class="micro">latência · tráfego · erros · saturação</div>
+        <div class="q">"Se só desse pra ter quatro?"</div>
+        <div class="what">Saturação avisa antes. E crie a métrica de negócio.</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">🧹 Tutor × zelador</div>
+        <div class="micro">RED × USE</div>
+        <div class="q">"Quem usa ou quem opera?"</div>
+        <div class="what">Alerte em RED (serviço), investigue em USE (recurso).</div>
+      </div>
+      <div class="cheat-card">
+        <div class="name">📡 Uma coleira só</div>
+        <div class="micro">SDK + OTLP + Collector</div>
+        <div class="q">"E se eu trocar de ferramenta?"</div>
+        <div class="what">Muda a regra da central, não o código. OTLP: 4317 gRPC, 4318 HTTP. <code>service.name</code> sempre.</div>
+      </div>
+      <div class="cheat-card hot">
+        <div class="name">🐾 Em uma frase</div>
+        <div class="q">"O que amarra tudo?"</div>
+        <div class="what">Ponto, span e linha de log com o mesmo número de coleira: isso é investigação. Sem ele, três ferramentas soltas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PARA IR ALÉM ======================= -->
+<section class="chapter" id="ir-alem">
+  <div class="container">
+    <span class="chapter-number">Para ir além</span>
+    <h2>Próximos <span class="accent">passos</span>.</h2>
+    <p class="lead">Lição de casa: subir o lab e instrumentar um serviço seu com a instrumentação automática.</p>
+    <ul class="links-list">
+      <li>🐙 <a href="https://github.com/brianmonteiro54/observabilidade-na-pratica" target="_blank" rel="noopener">github.com/brianmonteiro54/observabilidade-na-pratica</a>: o laboratório.</li>
+      <li>🩺 <a href="apm-na-pratica.html">APM na Prática</a>: a continuação, com o Dr. Bigodes examinando a loja por dentro.</li>
+      <li>🧭 <a href="https://grafana.com/docs/alloy/latest/" target="_blank" rel="noopener">Grafana Alloy</a>: uma distribuição do OpenTelemetry Collector.</li>
+      <li>🗄️ <a href="https://grafana.com/docs/mimir/latest/" target="_blank" rel="noopener">Mimir</a> e <a href="https://thanos.io/" target="_blank" rel="noopener">Thanos</a>: métricas do Prometheus guardadas por mais tempo e em escala.</li>
+      <li>🎲 <strong>Amostragem no gateway</strong>: decidir na central, inclusive por cauda.</li>
+      <li>🔥 <strong>Alerta por burn rate</strong>: o passo depois de SLO e error budget.</li>
+      <li>📕 <a href="https://sre.google/workbook/table-of-contents/" target="_blank" rel="noopener">Google SRE Workbook</a>: "Implementing SLOs" e "Alerting on SLOs".</li>
+      <li>📚 <a href="https://opentelemetry.io/docs/" target="_blank" rel="noopener">opentelemetry.io/docs</a>, <a href="https://grafana.com/docs/loki/latest/" target="_blank" rel="noopener">grafana.com/docs/loki</a> e <a href="https://grafana.com/docs/tempo/latest/" target="_blank" rel="noopener">grafana.com/docs/tempo</a>.</li>
+    </ul>
+    <div class="lesson-pager mt-l">
+      <a class="prev" href="terraform-na-pratica.html"><small>← aula anterior</small><strong>Terraform na Prática</strong></a>
+      <a class="next" href="apm-na-pratica.html"><small>próxima aula →</small><strong>APM na Prática</strong></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-cat">🐈‍⬛ até a próxima live!</div>
+  <p>Feito com <span class="heart">🧡</span> pelo professor <a href="https://www.linkedin.com/in/brianrichard1/" target="_blank" rel="noopener">Brian</a> · <strong>Balaio de Gatos · DevOps</strong></p>
+  <p>Material da live da <strong>Pós Tech FIAP · DevOps e Arquitetura Cloud</strong>, reescrito no formato do Balaio.</p>
+  <p style="opacity:.75"><em>"Os alunos aprendem mexendo, não decorando."</em></p>
+</footer>
+
+<script src="script.js"></script>
+<script>
+/* Observabilidade na Prática · script só desta aula.
+   Tudo dentro de uma IIFE, sem variável global. Usa window.Balaio.
+   A lógica e as contas são as da v1; mudaram os textos e os bichos na tela. */
+(function () {
+  'use strict';
+  var B = window.Balaio;
+  if (!B) return;
+  var $ = B.$, $$ = B.$$;
+  var NF = (window.Intl && Intl.NumberFormat) ? new Intl.NumberFormat('pt-BR') : null;
+
+  function num(n) { return NF ? NF.format(n) : String(n); }
+  function dec(x, d) { var f = Math.pow(10, d); return String(Math.round(x * f) / f).replace('.', ','); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function press(group, btn) {
+    $$('button', group).forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  }
+  function box(elm, kind) {
+    if (!elm) return;
+    elm.classList.remove('hot', 'good');
+    if (kind) elm.classList.add(kind);
+  }
+
+  /* ------------------------------------------------------------
+     P1 · replay da sexta, 23h40
+     ------------------------------------------------------------ */
+  (function incidente() {
+    var root = $('#pg-incidente');
+    if (!root) return;
+    var prev = $('#inc-prev', root), next = $('#inc-next', root), reset = $('#inc-reset', root);
+    var seg = $('.seg', root);
+    var reps = $('#inc-reps', root), cpu = $('#inc-cpu', root);
+    var bizBox = $('#inc-biz', root), line = $('#inc-line', root), alertEl = $('#inc-alert', root);
+    var tl = $$('#inc-tl > li', root);
+    var who = $('#inc-who', root), know = $('#inc-know', root), hunt = $('#inc-hunt', root);
+    var whoBox = $('#inc-who-box', root), knowBox = $('#inc-know-box', root), huntBox = $('#inc-hunt-box', root);
+    var out = $('#inc-out', root);
+    if (!prev || !next || !reps || !out) return;
+    var step = -1, biz = false, LAST = tl.length - 1;
+    var TXT = [
+      '23h40. O deploy saiu bonito e o checkout começa a devolver HTTP 200 com o carrinho vazio. A tutora da Mel lê "pedido confirmado" e vai dormir. Pro protocolo, tudo certo; nenhum painel se mexe.',
+      'O defeito gasta CPU, e o autoscaling acha que é venda boa: sobe réplica nova, todas entregando carrinho vazio, só que mais rápido. CPU, memória e disco seguem dentro do limite.',
+      '6 horas depois o time fica sabendo, por uma tutora brava, não pelo alerta. Todo mundo olhava o fogão; ninguém olhava a tigela.',
+      'Mais 4 horas de garimpo: dezenas de contêineres, cada um com seu log solto, nenhum campo pra filtrar e nenhum número de coleira ligando uma linha à outra.',
+      '10 h de prejuízo, infraestrutura "saudável" e deploy "bem-sucedido". Não faltou máquina: faltou visibilidade. Agora liga o contador de negócio e repete a sexta.'
+    ];
+    var TXT_BIZ = [
+      '23h40, mesma sexta. A infra segue verdinha, mas agora tem um gráfico que conta tigela cheia: os pedidos finalizados por minuto vão a zero e o alerta toca na hora.',
+      'Chegam réplicas novas, com o mesmo defeito, e o contador segue no chão. O alerta não depende da CPU: ele mede a tigela, não o fogão.',
+      'Quem acorda a cuidadora de ronda é o alerta de negócio, não a tutora da Mel. Desta vez, uma métrica respondeu "está quebrado?".',
+      'O contador avisou, mas não explica nada. O porquê ainda mora no log estruturado, e o onde no trace: os pilares do módulo 2.',
+      'Contador de negócio não resolve tudo: resolve a parte de saber que tem problema. O onde e o porquê continuam com o rastro e o diário.'
+    ];
+
+    function render() {
+      var n = step >= 1 ? 6 : 3;
+      var broken = step >= 0;
+      var label = broken ? '200 · carrinho vazio' : '200 · ok';
+      while (reps.children.length < n) {
+        var r = el('span', 'obs-rep');
+        r.appendChild(el('i'));
+        r.appendChild(document.createTextNode(label));
+        reps.appendChild(r);
+      }
+      while (reps.children.length > n) reps.removeChild(reps.lastChild);
+      $$('.obs-rep', reps).forEach(function (r) {
+        r.classList.toggle('is-bad', broken);
+        r.firstChild.textContent = broken ? '😿' : '😺';
+        r.lastChild.textContent = label;
+      });
+      if (cpu) cpu.textContent = step >= 1 ? 'ok ↗' : 'ok';
+
+      tl.forEach(function (li, i) {
+        li.classList.toggle('is-on', i === step);
+        li.classList.toggle('is-done', i < step);
+      });
+
+      if (bizBox) bizBox.hidden = !biz;
+      if (line) {
+        var pts = '0,14 60,14';
+        if (step >= 0) pts += ' 66,52 ' + Math.min(240, 66 + 44 * (step + 1)) + ',52';
+        line.setAttribute('points', pts);
+      }
+      if (alertEl) alertEl.hidden = step < 0;
+
+      if (step < 0) {
+        who.textContent = '—'; know.textContent = '—'; hunt.textContent = '—';
+        box(whoBox); box(knowBox); box(huntBox);
+      } else if (biz) {
+        who.textContent = 'o alerta de negócio'; box(whoBox, 'good');
+        know.textContent = 'na queda do contador'; box(knowBox, 'good');
+        hunt.textContent = step >= 3 ? 'ainda falta log e trace' : '…'; box(huntBox);
+      } else {
+        who.textContent = step >= 2 ? 'a tutora da Mel' : 'ninguém ainda'; box(whoBox, step >= 2 ? 'hot' : null);
+        know.textContent = step >= 2 ? '6 h' : '…'; box(knowBox, step >= 2 ? 'hot' : null);
+        hunt.textContent = step >= 3 ? '4 h' : '…'; box(huntBox, step >= 3 ? 'hot' : null);
+      }
+
+      out.textContent = step < 0
+        ? 'Antes das 23h40: pedidos saindo, tigelas cheias, painéis verdes. Aperta "próximo passo".'
+        : (biz ? TXT_BIZ : TXT)[step];
+      prev.disabled = step < 0;
+      next.disabled = step >= LAST;
+    }
+
+    next.addEventListener('click', function () { if (step < LAST) { step++; render(); } });
+    prev.addEventListener('click', function () { if (step > -1) { step--; render(); } });
+    if (reset) reset.addEventListener('click', function () { step = -1; render(); });
+    if (seg) $$('button', seg).forEach(function (b) {
+      b.addEventListener('click', function () { biz = b.getAttribute('data-biz') === '1'; press(seg, b); render(); });
+    });
+    render();
+  })();
+
+  /* ------------------------------------------------------------
+     P2 · qual sinal responde? (plantão simulado)
+     ------------------------------------------------------------ */
+  (function sinal() {
+    var root = $('#pg-sinal');
+    if (!root) return;
+    var nEl = $('#sig-n', root), qEl = $('#sig-q', root), hintEl = $('#sig-hint', root);
+    var opts = $$('#sig-opts button', root), next = $('#sig-next', root);
+    var okEl = $('#sig-ok', root), doneEl = $('#sig-done', root), toolEl = $('#sig-tool', root), out = $('#sig-out', root);
+    if (!qEl || !opts.length || !next || !out) return;
+    var NAME = { metrica: 'métrica', trace: 'trace', log: 'log' };
+    var Q = [
+      { q: 'Está quebrado?', hint: 'erro e latência estão dentro da meta?', a: 'metrica', tool: 'métricas', why: 'A primeira pergunta da ronda se responde na balança: taxa de erro e latência comparadas com a meta.' },
+      { q: 'Onde quebrou?', hint: 'qual serviço, qual salto, qual dependência', a: 'trace', tool: 'traces', why: 'Só o rastro de patinhas cruza a fronteira entre serviços e mostra em qual parada o tempo sumiu ou o erro nasceu.' },
+      { q: 'Por que quebrou?', hint: 'exceção, payload, query, timeout', a: 'log', tool: 'logs', why: 'A causa está no diário: a exceção e o contexto daquele pedido.' },
+      { q: 'Já voltou?', hint: 'a correção segurou ao longo do tempo?', a: 'metrica', tool: 'métricas', why: 'Balança de novo, pra ver ao longo do tempo que o conserto segurou. É o termômetro no fim da consulta do Dr. Bigodes.' },
+      { q: 'O checkout da loja está fora da meta de erro agora?', hint: 'pergunta do plantão', a: 'metrica', tool: 'Prometheus + alerta', why: 'Fora da meta é conta de balança: número agregado no tempo, com alerta pra acordar a cuidadora.' },
+      { q: 'A latência do checkout piorou depois do último deploy?', hint: 'pergunta do plantão', a: 'metrica', tool: 'Prometheus, histograma por versão', why: 'Latência mora no histograma; fatiado por versão, dá pra comparar a loja antes e depois do deploy.' },
+      { q: 'Qual serviço está lento neste pedido?', hint: 'pergunta do plantão', a: 'trace', tool: 'Tempo', why: 'Um pedido específico, passando por vários serviços: é o rastro dele, no Tempo.' },
+      { q: 'Por que o pedido de ração da Mel (ped-0001) falhou?', hint: 'pergunta do plantão', a: 'log', tool: 'Loki, filtrando pelo trace_id', why: 'O porquê de um caso está no log. O número da coleira (trace_id) leva direto às linhas daquele pedido.' },
+      { q: 'Afinal, quem chama o serviço de estoque?', hint: 'pergunta do plantão', a: 'trace', tool: 'mapa de serviços', why: 'O mapa de quem mia pra quem é desenhado a partir dos traces e entrega dependência que ninguém documentou.' }
+    ];
+    var i = 0, ok = 0, done = 0, answered = false, finished = false;
+
+    function show() {
+      var item = Q[i];
+      nEl.textContent = 'pergunta ' + (i + 1) + ' de ' + Q.length;
+      qEl.textContent = item.q;
+      hintEl.textContent = item.hint;
+      opts.forEach(function (b) { b.disabled = false; b.classList.remove('is-right', 'is-wrong'); });
+      toolEl.textContent = '?';
+      out.textContent = 'Escolhe um sinal.';
+      next.disabled = true;
+      next.textContent = i === Q.length - 1 ? 'ver resultado ▶' : 'próxima ▶';
+      answered = false;
+    }
+    function score() {
+      okEl.textContent = ok;
+      doneEl.textContent = done + ' / ' + Q.length;
+    }
+    opts.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (answered || finished) return;
+        answered = true;
+        var item = Q[i], pick = b.getAttribute('data-sig'), right = pick === item.a;
+        done++; if (right) ok++;
+        opts.forEach(function (o) {
+          o.disabled = true;
+          if (o.getAttribute('data-sig') === item.a) o.classList.add('is-right');
+        });
+        if (!right) b.classList.add('is-wrong');
+        toolEl.textContent = item.tool;
+        out.textContent = (right ? '😺 Isso. ' : '🙀 Era ' + NAME[item.a] + '. ') + item.why;
+        next.disabled = false;
+        score();
+      });
+    });
+    next.addEventListener('click', function () {
+      if (finished) { i = 0; ok = 0; done = 0; finished = false; score(); show(); return; }
+      if (i < Q.length - 1) { i++; show(); return; }
+      finished = true;
+      nEl.textContent = 'fim do plantão';
+      qEl.textContent = ok + ' de ' + Q.length + (ok === Q.length ? ' · gato de plantão aprovado 😻' : ok >= 6 ? ' · mandou bem 😺' : ' · bora rever a tabela 🙀');
+      hintEl.textContent = 'a balança diz que quebrou, o rastro diz onde, o diário diz por quê, a balança diz se voltou';
+      opts.forEach(function (o) { o.disabled = true; });
+      out.textContent = 'A tabela logo abaixo junta as cinco perguntas do plantão com o lugar onde se olha.';
+      next.textContent = '↺ recomeçar';
+      next.disabled = false;
+    });
+    score();
+    show();
+  })();
+
+  /* ------------------------------------------------------------
+     P3 · a média esconde o Garfield
+     ------------------------------------------------------------ */
+  (function media() {
+    var root = $('#pg-media');
+    if (!root) return;
+    var nf = $('#pct-nf', root), vf = $('#pct-vf', root), ns = $('#pct-ns', root), vs = $('#pct-vs', root);
+    var chart = $('#pct-chart', root), out = $('#pct-out', root), reset = $('#pct-reset', root);
+    if (!nf || !vf || !ns || !vs || !chart || !out) return;
+    var LOGMAX = Math.log10(30000);
+    var TICKS = [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s']];
+    var rows = {};
+
+    function pos(ms) { return Math.max(0, Math.min(100, Math.log10(Math.max(ms, 1)) / LOGMAX * 100)); }
+    function fmt(ms) {
+      if (ms >= 1000) { var s = ms / 1000; return dec(s, s >= 10 ? 1 : 2) + ' s'; }
+      if (ms >= 10) return Math.round(ms) + ' ms';
+      return dec(ms, 1) + ' ms';
+    }
+    /* percentil direto na fila ordenada: posição ⌈p × N⌉ */
+    function pct(p100, n1, v1, n2, v2) {
+      var k = Math.ceil((p100 * (n1 + n2)) / 100);
+      return k <= n1 ? v1 : v2;
+    }
+
+    function build() {
+      chart.textContent = '';
+      var axis = el('div', 'obs-pct-axis');
+      axis.appendChild(el('span', null, 'espera'));
+      var ticks = el('div', 'obs-pct-ticks');
+      TICKS.forEach(function (t) { var s = el('span', null, t[1]); s.style.left = pos(t[0]) + '%'; ticks.appendChild(s); });
+      axis.appendChild(ticks);
+      axis.appendChild(el('span'));
+      chart.appendChild(axis);
+      [['req', 'pedidos'], ['mean', 'média'], ['p50', 'p50'], ['p95', 'p95'], ['p99', 'p99'], ['max', 'pior caso']].forEach(function (r) {
+        var ln = el('div', 'obs-pct-line' + (r[0] === 'mean' ? ' is-mean' : r[0] === 'req' ? ' is-req' : ''));
+        ln.appendChild(el('span', 'obs-pct-k', r[1]));
+        var track = el('span', 'obs-pct-track');
+        TICKS.forEach(function (t) { var g = el('i', 'obs-pct-grid'); g.style.left = pos(t[0]) + '%'; track.appendChild(g); });
+        ln.appendChild(track);
+        var v = el('span', 'obs-pct-v');
+        ln.appendChild(v);
+        chart.appendChild(ln);
+        rows[r[0]] = { track: track, v: v };
+      });
+      /* os pedidos rápidos são gatinhos; os lentos, o Garfield (o grandão) */
+      rows.req.fast = el('i', 'obs-pct-cat', '🐈'); rows.req.fast.appendChild(el('b'));
+      rows.req.slow = el('i', 'obs-pct-cat is-slow', '🐈'); rows.req.slow.appendChild(el('b'));
+      rows.req.track.appendChild(rows.req.fast);
+      rows.req.track.appendChild(rows.req.slow);
+      ['mean', 'p50', 'p95', 'p99', 'max'].forEach(function (k) {
+        var m = el('i', 'obs-pct-mark' + (k === 'mean' ? ' is-mean' : k === 'max' ? ' is-max' : ''));
+        rows[k].track.appendChild(m);
+        rows[k].mark = m;
+      });
+    }
+
+    function cat(d, count, ms, label) {
+      var p = pos(ms);
+      d.style.left = p + '%';
+      d.classList.toggle('is-left', p > 55);
+      d.lastChild.textContent = label;
+      d.hidden = count === 0;
+    }
+
+    function render() {
+      var a = Math.round(+nf.value), va = +vf.value, b = Math.round(+ns.value), vb = +vs.value * 1000;
+      var N = a + b;
+      var mean = (a * va + b * vb) / N;
+      var p50 = pct(50, a, va, b, vb), p95 = pct(95, a, va, b, vb), p99 = pct(99, a, va, b, vb);
+      var max = b > 0 ? vb : va;
+
+      $('#pct-nf-v', root).textContent = num(a);
+      $('#pct-vf-v', root).textContent = fmt(va);
+      $('#pct-ns-v', root).textContent = num(b);
+      $('#pct-vs-v', root).textContent = fmt(vb);
+
+      cat(rows.req.fast, a, va, num(a) + '×');
+      cat(rows.req.slow, b, vb, b === 1 ? 'Garfield' : num(b) + '× Garfield');
+      rows.req.v.textContent = num(N);
+      var vals = { mean: mean, p50: p50, p95: p95, p99: p99, max: max };
+      Object.keys(vals).forEach(function (k) {
+        rows[k].mark.style.left = pos(vals[k]) + '%';
+        rows[k].v.textContent = fmt(vals[k]);
+        var ro = $('#pct-r-' + k, root), st = $('#pct-' + k, root);
+        if (st) st.textContent = fmt(vals[k]);
+        if (k !== 'mean') box(ro, b > 0 && vals[k] === vb ? 'hot' : 'good');
+      });
+
+      var conta = '(' + num(a) + ' × ' + fmt(va) + (b ? ' + ' + num(b) + ' × ' + fmt(vb) : '') + ') ÷ ' + num(N) + ' = ' + fmt(mean) + '. ';
+      var msg;
+      if (!b) {
+        msg = 'Sem Garfield na fila, média e percentis contam a mesma história: ' + fmt(va) + ' pra todo mundo.';
+      } else {
+        var share = dec(b / N * 100, 1) + '%';
+        msg = 'Ninguém esperou ' + fmt(mean) + ': ' + num(a) + (a === 1 ? ' tutor esperou ' : ' tutores esperaram ') + fmt(va) +
+          ' e ' + (b === 1 ? 'a tutora do Garfield esperou ' : 'os ' + num(b) + ' Garfields esperaram ') + fmt(vb) + '. ';
+        if (p99 === va) msg += 'Com ' + share + ' de Garfields na fila, eles se escondem além do p99: só o pior caso mostra os ' + fmt(vb) + '. Põe mais Garfield na fila e vê quando o p99 entrega.';
+        else if (p95 === va) msg += 'O p99 já entrega o Garfield (' + fmt(p99) + '). O p95 ainda mostra ' + fmt(va) + ', porque ' + share + ' de lentos é pouco pra mexer nele.';
+        else if (p50 === va) msg += 'Até o p95 entrega: ' + share + ' dos tutores esperaram ' + fmt(vb) + '.';
+        else msg += 'Mais da metade da fila é Garfield: até o p50 já mostra ' + fmt(vb) + '.';
+      }
+      out.textContent = conta + msg;
+    }
+
+    build();
+    [nf, vf, ns, vs].forEach(function (inp) { inp.addEventListener('input', render); });
+    if (reset) reset.addEventListener('click', function () {
+      nf.value = 100; vf.value = 10; ns.value = 1; vs.value = 10;
+      render();
+    });
+    render();
+  })();
+
+  /* ------------------------------------------------------------
+     P4 · cada combinação de labels é uma série
+     ------------------------------------------------------------ */
+  (function series() {
+    var root = $('#pg-series');
+    if (!root) return;
+    var group = $('.obs-pick', root);
+    var users = $('#ser-users', root), usersV = $('#ser-users-v', root), usersL = $('#ser-users-l', root);
+    var countEl = $('#ser-count', root), countBox = $('#ser-count-box', root), mathEl = $('#ser-math', root);
+    var verdict = $('#ser-verdict', root), verdictBox = $('#ser-verdict-box', root);
+    var fill = $('#ser-fill', root), ex = $('#ser-example', root), home = $('#ser-home', root), out = $('#ser-out', root);
+    var move = $('#ser-move', root);
+    if (!group || !users || !countEl || !ex || !out) return;
+    var USERS = [100, 1000, 10000, 100000];
+    var SIZE = { rota: 10, status: 5, ambiente: 3 };
+    var EX = { rota: '"/pedidos"', status: '"500"', ambiente: '"prod"', user_id: '"8831"', pedido_id: '"ped-0001"' };
+    var ORDER = ['rota', 'status', 'ambiente', 'user_id', 'pedido_id'];
+    var moved = false;
+
+    function on(k) { var b = $('[data-label="' + k + '"]', group); return !!b && b.getAttribute('aria-pressed') === 'true'; }
+
+    function render() {
+      var u = USERS[Math.round(+users.value)] || 10000;
+      usersV.textContent = num(u);
+      if (usersL) usersL.textContent = num(u);
+      var count = 1, parts = [];
+      var inf = on('pedido_id'), hasUser = on('user_id');
+      ORDER.forEach(function (k) {
+        if (!on(k)) return;
+        if (k === 'pedido_id') { parts.push('∞'); return; }
+        var v = k === 'user_id' ? u : SIZE[k];
+        count *= v;
+        parts.push(num(v));
+      });
+      var bad = inf || hasUser;
+      countEl.textContent = inf ? '∞' : num(count);
+      box(countBox, bad ? 'hot' : null);
+      mathEl.textContent = parts.length ? parts.join(' × ') : 'sem labels';
+      if (!parts.length) { verdict.textContent = '😺 uma série só'; box(verdictBox, 'good'); }
+      else if (bad) { verdict.textContent = '🙀 explosão de cardinalidade'; box(verdictBox, 'hot'); }
+      else { verdict.textContent = '😺 sossegado'; box(verdictBox, 'good'); }
+
+      if (fill) {
+        var w = inf ? 100 : Math.max(3, Math.min(92, Math.log10(Math.max(count, 1)) / 6 * 75));
+        fill.style.width = w + '%';
+        fill.className = inf ? 'is-inf' : bad ? 'is-bad' : '';
+      }
+
+      ex.textContent = '';
+      ex.appendChild(document.createTextNode('http_requests_total{'));
+      ORDER.filter(on).forEach(function (k, idx) {
+        if (idx) ex.appendChild(document.createTextNode(', '));
+        var hot = k === 'user_id' || k === 'pedido_id';
+        ex.appendChild(el('span', hot ? 'obs-hot' : null, k + '=' + EX[k]));
+      });
+      ex.appendChild(document.createTextNode('}'));
+      ex.appendChild(el('span', 'obs-dim', inf
+        ? '… e uma série nova a cada pedido de ração que entra'
+        : count > 1 ? '… e mais ' + num(count - 1) + (count - 1 === 1 ? ' série' : ' séries') + ' iguais a esta, uma por combinação de valores' : 'uma série só'));
+
+      if (home) home.hidden = !moved;
+
+      var msg;
+      if (inf) msg = 'O pedido_id muda a cada pedido, então a conta nunca fecha. É a etiqueta com o nome de cada gato, só que pior: um gato novo por minuto.';
+      else if (hasUser) msg = num(u) + ' tutores × ' + num(count / u) + (count / u === 1 ? ' combinação' : ' combinações') + ' = ' + num(count) + ' séries. Cada tutor novo abre linhas novas no painel: é assim que se derruba um Prometheus.';
+      else if (moved) msg = 'Os ids continuam à mão no atributo do span e no campo do log, que nasceram pra guardar o caso individual. A métrica volta pra ' + num(count) + (count === 1 ? ' série.' : ' séries.');
+      else msg = 'Cada combinação de valores vira uma série temporal, com histórico próprio na memória. ' + num(count) + (count === 1 ? ' série' : ' séries') + ' é sossegado: só labels de poucos valores, como as alas do abrigo.';
+      out.textContent = msg;
+    }
+
+    $$('button', group).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var now = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', now ? 'true' : 'false');
+        var k = b.getAttribute('data-label');
+        if (now && (k === 'user_id' || k === 'pedido_id')) moved = false;
+        render();
+      });
+    });
+    users.addEventListener('input', render);
+    if (move) move.addEventListener('click', function () {
+      ['user_id', 'pedido_id'].forEach(function (k) { var b = $('[data-label="' + k + '"]', group); if (b) b.setAttribute('aria-pressed', 'false'); });
+      moved = true;
+      render();
+    });
+    render();
+  })();
+
+  /* ------------------------------------------------------------
+     P5 · caixa de papelão (texto livre) x ficha (JSON)
+     ------------------------------------------------------------ */
+  (function logs() {
+    var root = $('#pg-logs');
+    if (!root) return;
+    var fmtSeg = $('.seg', root), qGroup = $('.obs-pick', root);
+    var qEl = $('#log-q', root), view = $('#log-view', root), agg = $('#log-agg', root), out = $('#log-out', root);
+    var hitEl = $('#log-hit', root), falseEl = $('#log-false', root), missEl = $('#log-miss', root);
+    if (!fmtSeg || !qGroup || !view || !out) return;
+    /* a das 23:41:07 é a linha do slide (a tutora da Mel); as outras são exemplos */
+    var LINES = [
+      { t: '2026-11-12 23:41:01 INFO racao do Bento entregue, pedido ped-0002, 182 ms',
+        j: { ts: '2026-11-12T23:41:01Z', level: 'info', service: 'checkout', env: 'prod', msg: 'pedido finalizado', pedido_id: 'ped-0002', user_id: '5120', duration_ms: 182, trace_id: '9c1e4b7a2d6f48e0b3a5c7d9e1f20a4b' } },
+      { t: '2026-11-12 23:41:03 AVISO acabando o sache de atum, item 8831',
+        j: { ts: '2026-11-12T23:41:03Z', level: 'warn', service: 'estoque', env: 'prod', msg: 'estoque baixo', sku: '8831', trace_id: '61d0f3a9c4b27e85a1f6d2c08b3e9471' } },
+      { t: '2026-11-12 23:41:05 [error] cartao recusado na areia da Pipoca pedido=ped-0003',
+        j: { ts: '2026-11-12T23:41:05Z', level: 'error', service: 'pagamentos', env: 'prod', msg: 'cobranca recusada', pedido_id: 'ped-0003', user_id: '7702', trace_id: 'b2e7c91f0a4d63e85c1b7f2a9d0e4c36' } },
+      { t: '2026-11-12 23:41:07 ERRO falha ao finalizar carrinho do usuario 8831 (tentativa 2)',
+        j: { ts: '2026-11-12T23:41:07Z', level: 'error', service: 'checkout', env: 'prod', msg: 'falha ao finalizar carrinho', pedido_id: 'ped-0001', user_id: '8831', retry: 2, duration_ms: 1423, trace_id: '4bf92f3577b34da6a3ce929d0e0e4736' } },
+      { t: '2026-11-12 23:41:08 INFO arranhador do Salem saiu, pedido ped-0004, 240 ms',
+        j: { ts: '2026-11-12T23:41:08Z', level: 'info', service: 'checkout', env: 'prod', msg: 'pedido finalizado', pedido_id: 'ped-0004', user_id: '3391', duration_ms: 240, trace_id: '0d4a8e2f7c19b356e4a0c8d2f6b1e973' } },
+      { t: '2026-11-12 23:41:09 ERRO nao fechou o carrinho da Estrela, usuario 2210 (tentativa 1)',
+        j: { ts: '2026-11-12T23:41:09Z', level: 'error', service: 'checkout', env: 'prod', msg: 'falha ao finalizar carrinho', pedido_id: 'ped-0005', user_id: '2210', retry: 1, duration_ms: 1388, trace_id: 'e5c3a1f9b7d24068c2e4a6f8b0d1c357' } }
+    ];
+    function isErr(j) { return j.level === 'error'; }
+    function has(s) { return function (t) { return t.indexOf(s) !== -1; }; }
+    var Q = {
+      erros: {
+        want: isErr,
+        texto: { q: 'grep "ERRO"', match: has('ERRO'), msg: 'O grep pegou as linhas com ERRO, mas a dos pagamentos (a areia da Pipoca) foi escrita como [error] e ficou de fora. Filtro de texto quebra na primeira cuidadora que escreve diferente.' },
+        json: { q: '| json | level = "error"', match: isErr, msg: 'Filtro por campo: level = "error" traz as três, do jeito que cada dev tiver escrito a frase.' }
+      },
+      user: {
+        want: function (j) { return isErr(j) && j.user_id === '8831'; },
+        texto: { q: 'grep "8831"', match: has('8831'), msg: 'O grep por 8831 achou o erro da tutora da Mel e, de brinde, um aviso de estoque do sachê 8831. Texto não sabe o que é cliente e o que é produto.' },
+        json: { q: '| json | level = "error" | user_id = "8831"', match: function (j) { return isErr(j) && j.user_id === '8831'; }, msg: 'user_id é campo: vem só a linha da cliente 8831, a tutora da Mel, e só o erro.' }
+      },
+      agg: {
+        want: isErr,
+        texto: { q: 'grep -c "ERRO"', match: has('ERRO'), msg: 'Por serviço? Impossível: a frase nem diz de qual serviço veio. Dá no máximo pra contar ERRO, e a linha escrita [error] escapa.' },
+        json: { q: 'sum by (service) (… | json | level = "error")', match: isErr, msg: 'Com campo, o log agrega: erros por serviço. Com rate em volta, vira métrica e dá até pra acordar a cuidadora de ronda.' }
+      },
+      trace: {
+        want: function (j) { return j.pedido_id === 'ped-0001'; },
+        texto: { q: 'grep "ped-0001"', match: has('ped-0001'), msg: 'Nenhuma linha fala do pedido: o texto livre cita a usuária, não o pedido, e não leva trace_id. Não tem como chegar ao rastro nem ao contêiner.' },
+        json: { q: '| json | pedido_id = "ped-0001"', match: function (j) { return j.pedido_id === 'ped-0001'; }, msg: 'O pedido_id leva à linha, e o trace_id da linha leva ao rastro do pedido da Mel. É a correlação funcionando.' }
+      }
+    };
+    var fmt = 'texto', q = 'erros';
+
+    function render() {
+      var spec = Q[q], mode = spec[fmt];
+      qEl.textContent = mode.q;
+      view.textContent = '';
+      var hit = 0, fp = 0, miss = 0, perSvc = {};
+      LINES.forEach(function (L) {
+        var want = spec.want(L.j);
+        var got = fmt === 'json' ? mode.match(L.j) : mode.match(L.t);
+        var cls = got && want ? 'is-hit' : got ? 'is-false' : want ? 'is-miss' : '';
+        if (cls === 'is-hit') { hit++; if (fmt === 'json') perSvc[L.j.service] = (perSvc[L.j.service] || 0) + 1; }
+        else if (cls === 'is-false') fp++;
+        else if (cls === 'is-miss') miss++;
+        var row = el('div', 'obs-logline' + (cls ? ' ' + cls : ''));
+        row.appendChild(el('span', 'obs-logtxt', fmt === 'json' ? JSON.stringify(L.j) : L.t));
+        if (cls) row.appendChild(el('span', 'obs-logtag', cls === 'is-hit' ? '😺 achou' : cls === 'is-false' ? '🙀 falso positivo' : '😿 ficou de fora'));
+        view.appendChild(row);
+      });
+      hitEl.textContent = hit; falseEl.textContent = fp; missEl.textContent = miss;
+
+      agg.textContent = '';
+      agg.hidden = !(q === 'agg' || q === 'trace');
+      if (q === 'agg') {
+        if (fmt === 'json') {
+          agg.appendChild(document.createTextNode('erros por service: '));
+          Object.keys(perSvc).sort(function (x, y) { return perSvc[y] - perSvc[x]; }).forEach(function (s, idx) {
+            if (idx) agg.appendChild(document.createTextNode(' · '));
+            agg.appendChild(el('b', null, s + ' → ' + perSvc[s]));
+          });
+        } else {
+          agg.appendChild(document.createTextNode('erros por serviço: '));
+          agg.appendChild(el('b', null, 'impossível (a linha não diz o serviço)'));
+          agg.appendChild(document.createTextNode(' · linhas com ERRO: ' + hit));
+        }
+      } else if (q === 'trace') {
+        if (fmt === 'json') {
+          agg.appendChild(document.createTextNode('trace_id da linha: '));
+          agg.appendChild(el('b', null, '4bf92f3577b34da6a3ce929d0e0e4736'));
+          agg.appendChild(document.createTextNode(' → o mesmo número de coleira do span: abre o trace no Tempo.'));
+        } else {
+          agg.appendChild(document.createTextNode('trace_id: '));
+          agg.appendChild(el('b', null, 'não existe na linha'));
+          agg.appendChild(document.createTextNode(' → sem coleira, sem caminho pro trace.'));
+        }
+      }
+      out.textContent = mode.msg;
+    }
+
+    $$('button', fmtSeg).forEach(function (b) {
+      b.addEventListener('click', function () { fmt = b.getAttribute('data-fmt'); press(fmtSeg, b); render(); });
+    });
+    $$('button', qGroup).forEach(function (b) {
+      b.addEventListener('click', function () { q = b.getAttribute('data-q'); press(qGroup, b); render(); });
+    });
+    render();
+  })();
+
+  /* ------------------------------------------------------------
+     P6 · o pedido de ração da Mel, em cascata clicável
+     ------------------------------------------------------------ */
+  (function cascata() {
+    var root = $('#pg-cascata');
+    if (!root) return;
+    var rowsBox = $('#wf-rows', root), kv = $('#wf-kv', root), logBox = $('#wf-log', root), tip = $('#wf-tip', root);
+    var out = $('#wf-out', root), mid = $('#wf-mid', root), end = $('#wf-end', root);
+    var scenGroup = $('.obs-pick', root), dbBtn = $('#wf-db', root), logsBtn = $('#wf-logs', root);
+    if (!rowsBox || !kv || !out) return;
+    var TRACE = '7d3e9c41a0b84f2e9b1c55a6e2f08d13';
+    var SPANS = [
+      { id: '3f8a2c9d4e1b7a60', svc: 'checkout', op: 'POST /finalizar', kind: 'SERVER', ms: 182, depth: 0, bar: 'var(--sage-deep)',
+        res: 'service.name=checkout · service.version=1.4.2 · deployment.environment=prod',
+        attrs: ['http.request.method = POST', 'http.route = /finalizar', 'pedido.id = ped-0001', 'user.id = 8831'],
+        note: 'A raiz, o span sem pai: é o tempo que a tutora da Mel sentiu.' },
+      { id: 'b7e14d02c9a35f81', svc: 'catalogo', op: '/itens', kind: 'SERVER', ms: 18, depth: 1,
+        res: 'service.name=catalogo', attrs: ['http.route = /itens', 'pedido.id = ped-0001'], note: '18 ms procurando a ração no catálogo.' },
+      { id: 'c2d9a8f14b6e0357', svc: 'estoque', op: '/reservar', kind: 'SERVER', ms: 12, depth: 1,
+        res: 'service.name=estoque', attrs: ['http.route = /reservar', 'pedido.id = ped-0001'], note: '12 ms separando o saco de ração no estoque.' },
+      { id: 'd41e7b9c02a8f6e3', svc: 'redis', op: 'GET preco', kind: 'CLIENT', ms: 1, depth: 1,
+        res: 'service.name=checkout (o próprio checkout, falando com o Redis)', attrs: [], note: '1 ms: a parada mais rápida do passeio.' },
+      { id: 'e9a3c5f7b1d20486', svc: 'postgres', op: 'INSERT', kind: 'CLIENT', ms: 9, depth: 1, db: true,
+        res: 'service.name=checkout (o próprio checkout, falando com o banco)', attrs: [], note: '9 ms no banco: é onde o palpite costuma cair, e é quase nada.' },
+      { id: 'f05b8d2e6c9a1734', svc: 'pagamentos', op: '/cobrar', kind: 'SERVER', ms: 140, depth: 1, pay: true, bar: 'var(--orange)',
+        res: 'service.name=pagamentos', attrs: ['http.route = /cobrar', 'pedido.id = ped-0001'], note: 'O salto caro do passeio, num lugar só.' }
+    ];
+    var scen = 'ok', dbFix = false, sel = null, logOpen = false, rowEls = {};
+
+    function find(id) { for (var i = 0; i < SPANS.length; i++) if (SPANS[i].id === id) return SPANS[i]; return null; }
+    function msOf(s) { return s.db && dbFix ? 0 : s.ms; }
+    function total() { return dbFix ? 173 : 182; }
+
+    function build() {
+      var T = total(), t = 1;
+      if (mid) mid.textContent = Math.round(T / 2) + ' ms';
+      if (end) end.textContent = T + ' ms';
+      rowsBox.textContent = '';
+      rowEls = {};
+      SPANS.forEach(function (s) {
+        var ms = s.depth === 0 ? T : msOf(s);
+        var start = s.depth === 0 ? 0 : t;
+        if (s.depth) t += ms;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wf-row obs-wf-row';
+        b.style.setProperty('--start', (start / T * 100).toFixed(2));
+        b.style.setProperty('--len', (ms / T * 100).toFixed(2));
+        b.style.setProperty('--depth', s.depth);
+        if (s.bar) b.style.setProperty('--bar', s.bar);
+        if (s.pay && scen === 'status') b.classList.add('is-hot');
+        var name = el('span', 'wf-name');
+        name.appendChild(el('span', 'svc', s.svc));
+        name.appendChild(document.createTextNode(' ' + s.op));
+        if (s.pay && scen === 'status') { name.appendChild(document.createTextNode(' ')); name.appendChild(el('span', 'obs-x', '😿 erro')); }
+        b.appendChild(name);
+        var track = el('span', 'wf-track');
+        track.appendChild(el('span', 'wf-bar'));
+        b.appendChild(track);
+        b.appendChild(el('span', 'wf-ms', ms + ' ms'));
+        b.setAttribute('aria-label', s.svc + ' ' + s.op + ', ' + ms + ' milissegundos');
+        b.addEventListener('click', function () { select(s.id); });
+        rowsBox.appendChild(b);
+        rowEls[s.id] = b;
+      });
+      mark();
+    }
+
+    function mark() {
+      Object.keys(rowEls).forEach(function (id) {
+        rowEls[id].classList.toggle('is-sel', id === sel);
+        rowEls[id].setAttribute('aria-pressed', id === sel ? 'true' : 'false');
+      });
+    }
+
+    function add(k, v, cls) {
+      kv.appendChild(el('dt', null, k));
+      kv.appendChild(el('dd', cls || null, v));
+    }
+
+    function detail() {
+      kv.textContent = '';
+      var s = find(sel);
+      if (!s) { add('span', 'nenhum selecionado'); add('trace_id', TRACE); return; }
+      var T = total(), ms = s.depth === 0 ? T : msOf(s);
+      add('trace_id', TRACE);
+      add('span_id', s.id);
+      add('parent', s.depth === 0 ? '— (sem pai: é a raiz)' : SPANS[0].id);
+      add('name', s.op);
+      add('kind', s.kind);
+      add('duração', ms + ' ms · ' + Math.round(ms / T * 100) + '% do total');
+      add('resource', s.res);
+      add('attributes', s.attrs.length ? s.attrs.join('\n') : '— (nenhum atributo de negócio)');
+      if (s.pay && scen !== 'ok') {
+        add('events', 'exception: pagamento recusado (RecordError)', 'is-err');
+        if (scen === 'status') add('status', 'Error · pagamento recusado 😿', 'is-err');
+        else add('status', 'sem marcação · aparece como sucesso 😺', 'is-ok');
+      } else {
+        add('status', 'sem erro 😺', 'is-ok');
+      }
+    }
+
+    function renderLog() {
+      if (!logBox) return;
+      logBox.hidden = !logOpen;
+      if (tip) tip.hidden = logOpen;
+      if (!logOpen) return;
+      logBox.textContent = '';
+      var fail = scen !== 'ok';
+      logBox.appendChild(el('span', 'obs-wf-q', '{service_name="checkout"} | json | trace_id = "' + TRACE + '"'));
+      var line = {
+        ts: '2026-11-12T23:41:07Z', level: fail ? 'error' : 'info', service: 'checkout', env: 'prod',
+        msg: fail ? 'falha ao finalizar carrinho' : 'pedido finalizado', pedido_id: 'ped-0001', user_id: '8831',
+        duration_ms: total(), trace_id: TRACE, span_id: SPANS[0].id
+      };
+      logBox.appendChild(el('span', 'obs-wf-l' + (fail ? ' is-err' : ''), JSON.stringify(line)));
+      var back = el('button', 'btn ghost small', '↩ voltar pro trace (span raiz)');
+      back.type = 'button';
+      back.addEventListener('click', function () { logOpen = false; renderLog(); select(SPANS[0].id); });
+      logBox.appendChild(back);
+    }
+
+    function message() {
+      var parts = [];
+      var s = find(sel);
+      if (logOpen) parts.push('Do rastro pro diário pelo mesmo número de coleira: a linha de log é o mesmo pedido da Mel contado de outro jeito.');
+      else if (s) {
+        var T = total(), ms = s.depth === 0 ? T : msOf(s);
+        parts.push(s.svc + ' ' + s.op + ': ' + ms + ' de ' + T + ' ms. ' + s.note);
+      } else parts.push('Clica num span.');
+      if (scen === 'nostatus') parts.push('O pagamento falhou e o código chamou RecordError, mas não SetStatus: a exceção está anotada no span e a plaquinha segue 😺. Abre os logs: o diário grita erro, a cascata parece saudável.');
+      if (scen === 'status') parts.push('Com SetStatus(codes.Error, …), o span aparece marcado como erro na cascata, plaquinha 😿. Os tempos não mudam; muda a marcação.');
+      if (dbFix) parts.push('Melhor caso do índice: o banco inteiro some e o pedido cai de 182 pra 173 ms. Pagamentos continua com 140 ms, agora 81% do total. O p95 nem percebe.');
+      out.textContent = parts.join(' ');
+    }
+
+    function select(id) {
+      sel = id;
+      mark();
+      detail();
+      message();
+    }
+
+    if (scenGroup) $$('button', scenGroup).forEach(function (b) {
+      b.addEventListener('click', function () {
+        scen = b.getAttribute('data-wf');
+        press(scenGroup, b);
+        if (!sel) sel = SPANS[5].id;
+        build(); detail(); renderLog(); message();
+      });
+    });
+    if (dbBtn) dbBtn.addEventListener('click', function () {
+      dbFix = !dbFix;
+      dbBtn.setAttribute('aria-pressed', dbFix ? 'true' : 'false');
+      build(); detail(); renderLog(); message();
+    });
+    if (logsBtn) logsBtn.addEventListener('click', function () {
+      logOpen = !logOpen;
+      renderLog(); message();
+    });
+    build(); detail(); renderLog();
+  })();
+
+  /* ------------------------------------------------------------
+     Classificador genérico (P7 e P9)
+     ------------------------------------------------------------ */
+  function sorter(cfg) {
+    var list = $(cfg.list);
+    if (!list) return;
+    var okEl = $(cfg.ok), doneEl = $(cfg.done), out = cfg.out ? $(cfg.out) : null, resetBtn = cfg.reset ? $(cfg.reset) : null;
+    var ok = 0, done = 0;
+    function update() {
+      if (okEl) okEl.textContent = ok;
+      if (doneEl) doneEl.textContent = done + ' / ' + cfg.items.length;
+      if (out) out.textContent = done === cfg.items.length ? cfg.final(ok) : done ? ok + ' de ' + done + ' certas até agora.' : cfg.start;
+    }
+    function build() {
+      list.textContent = '';
+      ok = 0; done = 0;
+      cfg.items.forEach(function (it) {
+        var item = el('div', 'obs-sort-item');
+        var t = el('div', 'obs-sort-t');
+        if (it.code) t.appendChild(el('code', null, it.t)); else t.textContent = it.t;
+        item.appendChild(t);
+        var opts = el('div', 'obs-sort-opts');
+        opts.setAttribute('role', 'group');
+        opts.setAttribute('aria-label', 'Classificar ' + it.t);
+        var why = el('div', 'obs-sort-why');
+        why.hidden = true;
+        cfg.options.forEach(function (o) {
+          var b = el('button', null, o.label);
+          b.type = 'button';
+          b.setAttribute('data-key', o.key);
+          b.addEventListener('click', function () {
+            if (item.classList.contains('is-ok') || item.classList.contains('is-bad')) return;
+            var right = o.key === it.a;
+            done++; if (right) ok++;
+            item.classList.add(right ? 'is-ok' : 'is-bad');
+            $$('button', opts).forEach(function (x) {
+              x.disabled = true;
+              if (x.getAttribute('data-key') === it.a) x.classList.add('is-right');
+            });
+            if (!right) b.classList.add('is-wrong');
+            why.textContent = '';
+            why.appendChild(el('b', null, (right ? '😺 ' : '🙀 ') + cfg.label(it) + '. '));
+            why.appendChild(document.createTextNode(it.why));
+            why.hidden = false;
+            update();
+          });
+          opts.appendChild(b);
+        });
+        item.appendChild(opts);
+        item.appendChild(why);
+        list.appendChild(item);
+      });
+      update();
+    }
+    if (resetBtn) resetBtn.addEventListener('click', build);
+    build();
+  }
+
+  /* P7 · sinais de ouro, RED e USE */
+  var GOLD = { lat: 'Latência', tra: 'Tráfego', err: 'Erros', sat: 'Saturação' };
+  sorter({
+    list: '#ouro-list', ok: '#ouro-ok', done: '#ouro-done', out: '#ouro-out', reset: '#ouro-reset',
+    options: [{ key: 'lat', label: 'Latência' }, { key: 'tra', label: 'Tráfego' }, { key: 'err', label: 'Erros' }, { key: 'sat', label: 'Saturação' }],
+    label: function (it) { return GOLD[it.a] + ' · ' + it.x; },
+    start: 'Clica num sinal em cada cartão.',
+    final: function (ok) { return ok + ' de 8. Alerte em RED, o que sente quem compra; investigue em USE, o que vê quem cuida da casa.'; },
+    items: [
+      { t: 'p95 do POST /finalizar', a: 'lat', x: 'RED, duration', why: 'Quanto o pedido demora. Separa sucesso de erro: erro rápido melhora a média e engana sobre a saúde da loja.' },
+      { t: 'pedidos por segundo chegando no checkout', a: 'tra', x: 'RED, rate', why: 'Quanta demanda entra. Sem tráfego, 0% de erro não quer dizer nada.' },
+      { t: 'respostas 5xx do checkout', a: 'err', x: 'RED, errors', why: 'Erro explícito: o código de status já entrega.' },
+      { t: 'HTTP 200 com o carrinho de ração vazio', a: 'err', x: 'RED, errors', why: 'Erro implícito, 200 com conteúdo errado, igual à sexta da Mel. Só aparece com métrica de negócio, como pedidos finalizados por minuto.' },
+      { t: 'o pool de conexões do banco no limite', a: 'sat', x: 'USE, saturation', why: 'O recurso mais disputado está no talo: dá pra agir antes da quebra. Só a saturação avisa assim.' },
+      { t: 'fila de mensagens do estoque crescendo', a: 'sat', x: 'USE, saturation', why: 'Fila crescendo é recurso enchendo, primo das conexões de banco, das threads, da memória e do disco.' },
+      { t: 'no abrigo: quantos gatos aparecem pra janta', a: 'tra', x: 'RED, rate', why: 'É o tráfego da hora da janta: quanta demanda chegou.' },
+      { t: 'no abrigo: a caixa de areia quase cheia', a: 'sat', x: 'USE, saturation', why: 'Ainda não deu problema, mas vai dar: a cuidadora age antes. É o papel da saturação.' }
+    ]
+  });
+
+  /* P9 (parte 2) · resource ou atributo de span */
+  sorter({
+    list: '#conv-sort', ok: '#conv-ok', done: '#conv-done',
+    options: [{ key: 'res', label: 'Resource' }, { key: 'span', label: 'Atributo de span' }],
+    label: function (it) { return it.a === 'res' ? 'Resource: o crachá de quem emite' : 'Atributo de span: a anotação da operação'; },
+    start: '', final: function () { return ''; },
+    items: [
+      { t: 'service.name', code: true, a: 'res', why: 'Obrigatório na prática: sem ele, tudo chega como unknown_service e o mapa de serviços some.' },
+      { t: 'http.route', code: true, a: 'span', why: 'Leva o molde, /pedidos/{id}/itens; o endereço de verdade fica no url.path.' },
+      { t: 'deployment.environment', code: true, a: 'res', why: 'É do crachá: igual a noite toda e pros três sinais.' },
+      { t: 'http.response.status_code', code: true, a: 'span', why: 'Muda a cada requisição: é o desfecho daquela visita.' },
+      { t: 'service.version', code: true, a: 'res', why: 'É o que deixa comparar a latência antes e depois do deploy (histograma por versão).' },
+      { t: 'url.path', code: true, a: 'span', why: 'A URL completa da requisição, guardada ao lado da rota padronizada.' },
+      { t: 'http.request.method', code: true, a: 'span', why: 'Muda a cada requisição: GET, POST, e por aí vai.' },
+      { t: 'pedido.id', code: true, a: 'span', why: 'Atributo do seu domínio, com prefixo próprio. A alta cardinalidade mora no span e no log, nunca na label de métrica.' }
+    ]
+  });
+
+  /* ------------------------------------------------------------
+     P8 · construtor das variáveis OTEL_*
+     ------------------------------------------------------------ */
+  (function envBuilder() {
+    var root = $('#pg-env');
+    if (!root) return;
+    var svc = $('#env-svc', root), host = $('#env-host', root), envI = $('#env-env', root), ver = $('#env-ver', root);
+    var ratio = $('#env-ratio', root), ratioV = $('#env-ratio-v', root);
+    var code = $('#env-code', root), file = $('#env-file', root), lang = $('#env-lang', root);
+    var port = $('#env-port', root), kept = $('#env-kept', root), nameEl = $('#env-name', root), nameBox = $('#env-name-box', root);
+    var out = $('#env-out', root);
+    var segs = $$('.seg', root);
+    if (!svc || !host || !envI || !ver || !ratio || !code || !out) return;
+    var proto = 'http', fmt = 'env';
+
+    function r2(x) { return String(Math.round(x * 100) / 100); }
+    function dns(s) { s = s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''); return s.slice(0, 50) || 'app'; }
+
+    function render() {
+      var s = svc.value.trim(), h = host.value.trim() || 'otel-collector', e = envI.value.trim(), v = ver.value.trim();
+      var p = proto === 'grpc' ? 4317 : 4318;
+      var r = r2(+ratio.value), pctKept = Math.round(+ratio.value * 100);
+      if (ratioV) ratioV.textContent = r;
+      var res = [];
+      if (e) res.push('deployment.environment=' + e);
+      if (v) res.push('service.version=' + v);
+      var vars = [];
+      if (s) vars.push(['OTEL_SERVICE_NAME', s]);
+      vars.push(['OTEL_EXPORTER_OTLP_ENDPOINT', 'http://' + h + ':' + p]);
+      vars.push(['OTEL_EXPORTER_OTLP_PROTOCOL', proto === 'grpc' ? 'grpc' : 'http/protobuf']);
+      if (res.length) vars.push(['OTEL_RESOURCE_ATTRIBUTES', res.join(',')]);
+      vars.push(['OTEL_TRACES_SAMPLER', 'parentbased_traceidratio']);
+      vars.push(['OTEL_TRACES_SAMPLER_ARG', r]);
+
+      var txt;
+      if (fmt === 'cm') {
+        txt = 'apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ' + dns(s) + '-otel\ndata:\n' +
+          vars.map(function (kv) { return '  ' + kv[0] + ': "' + kv[1].replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }).join('\n');
+        if (file) file.textContent = dns(s) + '-otel.yaml';
+        if (lang) lang.textContent = 'yaml';
+        code.className = 'lang-yaml';
+      } else {
+        txt = vars.map(function (kv) { return kv[0] + '=' + kv[1]; }).join('\n');
+        if (file) file.textContent = dns(s) + '.env';
+        if (lang) lang.textContent = 'bash';
+        code.className = 'lang-bash';
+      }
+      code.removeAttribute('data-hl');
+      code.textContent = txt;
+      B.highlight(code);
+
+      if (port) port.textContent = p;
+      if (kept) kept.textContent = pctKept + ' de cada 100';
+      if (nameEl) nameEl.textContent = s || 'unknown_service';
+      box(nameBox, s ? 'good' : 'hot');
+
+      var msg = [];
+      if (!s) msg.push('🙀 Sem OTEL_SERVICE_NAME, o serviço chega na central sem nome no crachá: vira unknown_service e o mapa de serviços some. É a primeira variável que se configura.');
+      if (/[\s,=]/.test(e + v) || /\s/.test(s)) msg.push('⚠ Nada de espaço, vírgula ou = nos valores: OTEL_RESOURCE_ATTRIBUTES separa os pares chave=valor com vírgula.');
+      if (proto === 'grpc') msg.push('gRPC (4317) gasta menos; HTTP (4318) atravessa proxy e firewall de empresa com menos drama. Na dúvida, HTTP.');
+      if (pctKept === 0) msg.push('Com 0, nenhum pedido novo vira trace: a central não recebe rastro nenhum.');
+      else if (pctKept === 100) msg.push('Com 1, a central recebe todo rastro, e a conta do armazenamento vem junto. O normal é uma fração (25%, por exemplo); pra não perder erro, amostragem por cauda.');
+      else msg.push('Com ' + r + ', ' + pctKept + ' de cada 100 pedidos viram trace, e a decisão vale pro pedido inteiro.');
+      msg.push(fmt === 'cm' ? 'Vai num ConfigMap e troca sem reconstruir a imagem.' : 'Mesmo nome de variável em qualquer linguagem.');
+      out.textContent = msg.join(' ');
+    }
+
+    [svc, host, envI, ver, ratio].forEach(function (inp) { inp.addEventListener('input', render); });
+    segs.forEach(function (seg) {
+      $$('button', seg).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.hasAttribute('data-proto')) proto = b.getAttribute('data-proto');
+          if (b.hasAttribute('data-out')) fmt = b.getAttribute('data-out');
+          press(seg, b);
+          render();
+        });
+      });
+    });
+    render();
+  })();
+
+  /* ------------------------------------------------------------
+     P9 · http.route com o id dentro x padronizada
+     ------------------------------------------------------------ */
+  (function conv() {
+    var root = $('#pg-conv');
+    if (!root) return;
+    var seg = $('.seg', root);
+    var nEl = $('#conv-n', root), routes = $('#conv-routes', root), routeBox = $('#conv-route-box', root), paths = $('#conv-paths', root);
+    var feed = $('#conv-feed', root), out = $('#conv-out', root);
+    var one = $('#conv-one', root), ten = $('#conv-ten', root), reset = $('#conv-reset', root);
+    if (!seg || !nEl || !feed || !out) return;
+    var n = 0, mode = 'raw';
+
+    function pid(i) { var s = String(i); while (s.length < 4) s = '0' + s; return 'ped-' + s; }
+    function kvs(row, k, v, cls) {
+      row.appendChild(el('span', 'obs-k', k));
+      row.appendChild(document.createTextNode(': '));
+      row.appendChild(el('span', cls, v));
+    }
+    function render() {
+      nEl.textContent = num(n);
+      routes.textContent = num(mode === 'raw' ? n : (n ? 1 : 0));
+      paths.textContent = num(mode === 'raw' ? 0 : n);
+      box(routeBox, !n ? null : mode === 'raw' && n > 1 ? 'hot' : 'good');
+      feed.textContent = '';
+      for (var i = Math.max(1, n - 3); i <= n; i++) {
+        var row = el('div', 'obs-conv-span');
+        if (mode === 'raw') kvs(row, 'http.route', '"/pedidos/' + pid(i) + '/itens"', 'obs-bad');
+        else {
+          kvs(row, 'http.route', '"/pedidos/{id}/itens"', 'obs-v');
+          row.appendChild(document.createTextNode('   '));
+          kvs(row, 'url.path', '"/pedidos/' + pid(i) + '/itens"', 'obs-v');
+        }
+        feed.appendChild(row);
+      }
+      if (!n) out.textContent = 'Manda uns pedidos.';
+      else if (mode === 'raw') out.textContent = 'Errado: cardinalidade infinita. ' + num(n) + (n === 1 ? ' pedido, ' : ' pedidos, ') + num(n) + (n === 1 ? ' valor' : ' valores') + ' de http.route. Como o painel agrupa por rota (o tráfego por rota é um sum by (http_route)), cada pedido de ração vira uma linha nova no gráfico.';
+      else out.textContent = 'Certo: ' + num(n) + (n === 1 ? ' pedido' : ' pedidos') + ' e um único http.route. Cada endereço completo fica no url.path, que é atributo de span e aguenta um valor por pedido.';
+    }
+    function addN(k) { n += k; render(); }
+    if (one) one.addEventListener('click', function () { addN(1); });
+    if (ten) ten.addEventListener('click', function () { addN(10); });
+    if (reset) reset.addEventListener('click', function () { n = 0; render(); });
+    $$('button', seg).forEach(function (b) {
+      b.addEventListener('click', function () { mode = b.getAttribute('data-route'); press(seg, b); render(); });
+    });
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
